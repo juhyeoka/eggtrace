@@ -9,11 +9,11 @@
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
   <link rel="preload" as="image" href="/assets/egg-hero-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=20-product-guide">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=21-farm-story">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=17-product-guide" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=18-farm-story" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -87,13 +87,13 @@
         <div class="video-caption" id="video-caption-block" hidden><h3 id="video-caption-title">농장 모습</h3><p id="video-caption">닭들이 지내는 모습을 담았어요.</p></div>
         <p class="video-error" id="video-error" hidden>영상을 불러오지 못했어요. <button type="button" id="retry-video">다시 시도</button></p>
       </div>
-      <aside class="video-insight" aria-labelledby="video-insight-title">
-        <span class="eyebrow">인공지능이 살펴본 영상</span>
-        <h3 id="video-insight-title">닭들이 지내는 모습을 담은 영상이에요.</h3>
-        <p id="video-insight-description"></p>
+      <aside class="video-insight" aria-labelledby="video-insight-title" data-reviewed="$video_story_reviewed">
+        <span class="eyebrow">$video_story_label</span>
+        <h3 id="video-insight-title">$video_story_title</h3>
+        <p id="video-insight-description">$video_story_body</p>
         <p class="insight-reason" id="video-insight-reason" hidden></p>
         <button class="insight-seek" type="button" id="video-peak" hidden>
-          <svg class="icon fill"><use href="#i-play"/></svg> <span id="video-peak-label">많이 움직인 장면 보기</span>
+          <svg class="icon fill"><use href="#i-play"/></svg> <span id="video-peak-label">닭들이 움직이는 장면 보기</span>
         </button>
       </aside>
     </div>
@@ -102,26 +102,21 @@
       <div class="video-guide-list">$video_guidance</div>
     </section>
     <div class="video-analysis" aria-label="영상 속 움직임">
-      <p class="video-comparison" id="video-conclusion" hidden></p>
     <div class="video-tabs" role="tablist" aria-label="영상 보기 선택">
-      <button type="button" role="tab" aria-selected="true" id="video-tab-farm" aria-controls="video-panel" data-mode="farm">원본</button>
+      <button type="button" role="tab" aria-selected="true" id="video-tab-farm" aria-controls="video-panel" data-mode="farm">농장 모습</button>
       <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-activity" aria-controls="video-panel" data-mode="activity">움직임</button>
       <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-density" aria-controls="video-panel" data-mode="density">움직인 곳</button>
-      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-pattern" aria-controls="video-panel" data-mode="pattern">이동 방향</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-pattern" aria-controls="video-panel" data-mode="pattern">움직인 방향</button>
     </div>
       <div class="analysis-panel" id="video-panel" role="tabpanel" aria-labelledby="video-tab-farm" aria-describedby="analysis-detail">
         <div class="analysis-header">
-        <div class="panel-heading"><h2 id="analysis-title">영상 속 움직임</h2><span class="soft-tag" id="analysis-tag">영상 전체</span></div>
-        <div class="metric-summary">
-        <div class="live-metric"><strong id="live-value">00:00</strong><span id="live-unit"></span></div><p class="metric-label" id="metric-label">가장 많이 움직인 때</p>
-        </div>
+          <h2 id="analysis-title">닭들이 언제 움직였을까요?</h2>
+          <p class="analysis-detail" id="analysis-detail">선이 높을수록 닭들이 더 많이 움직인 때예요.</p>
         </div>
         <div class="analysis-visual">
         <div class="zone-grid" id="zone-grid" hidden aria-label="장소별 움직임"></div><div class="zone-legend" id="zone-legend" hidden><span>적게 움직임</span><i></i><span>많이 움직임</span></div>
         <div class="chart-block" id="chart-block"><div class="chart-topline"><span id="chart-title">시간별 움직임</span><span id="current-time">00:00</span></div><div class="analysis-chart" id="analysis-chart" role="img" aria-label="시간별 움직임 그래프"></div><div class="chart-labels"><span>00:00</span><span id="chart-end">00:20</span></div><p class="chart-average-key">점선은 이 영상의 평균이에요</p></div>
         </div>
-        <dl class="analysis-stats"><div><dt id="stat-one-label">영상 평균과 비교</dt><dd id="stat-one-value">확인 중</dd></div><div><dt id="stat-two-label">주로 움직인 곳</dt><dd id="stat-two-value">확인 중</dd></div></dl>
-        <p class="analysis-detail sr-only" id="analysis-detail">그래프가 높은 곳에서 더 많이 움직였어요.</p>
       </div>
     <div class="moments"><div class="moments-heading"><h2>장면 골라 보기</h2><span>사진을 누르면 그 장면부터 볼 수 있어요.</span></div><div class="moment-grid">$video_moments</div></div>
     </div>

@@ -146,6 +146,25 @@ class WeeklyReportTests(unittest.TestCase):
             self.assertNotIn('이 영상에 적용하면 안 되는 설명', page)
             self.assertIn('실내에서 지내기도 하나요?', page)
 
+    def test_reviewed_story_stays_with_the_matching_video_bundle(self):
+        source = 'a' * 64
+        self.manifest['sourceSha256'] = source
+        self.write_manifest()
+        story = {'version': self.version, 'heading': '닭들이 사료통 옆을 오갔어요', 'body': '발판 <아래>도 보여요.'}
+        self.context_path.write_text(json.dumps({'by_source': {source: {'story': story}}}))
+        page = report_page.render_report('EGG-0001', {})
+        self.assertIn('data-reviewed="true"', page)
+        self.assertIn(story['heading'], page)
+        self.assertIn('발판 &lt;아래&gt;도 보여요.', page)
+
+        for wrong_source, wrong_version in [('b' * 64, self.version), (source, 'another-release')]:
+            self.context_path.write_text(json.dumps({'by_source': {
+                wrong_source: {'story': {**story, 'version': wrong_version}},
+            }}))
+            page = report_page.render_report('EGG-0001', {})
+            self.assertIn('data-reviewed="false"', page)
+            self.assertNotIn(story['heading'], page)
+
 
 if __name__ == '__main__':
     unittest.main()

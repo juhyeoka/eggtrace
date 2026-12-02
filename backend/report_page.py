@@ -7,7 +7,7 @@ import json
 import math
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import fmean
 from string import Template
@@ -269,36 +269,44 @@ def build_report_data(code: str) -> dict:
     }
 
 
-def _video_guidance(weekly: dict | None) -> str:
-    """Keep producer-supplied context tied to its video, apart from measured observations."""
-    indoor = {
-        "heading": "실내에서 지내기도 하나요?",
-        "body": "자연방사로 기르는 닭도 조류인플루엔자 예방을 위해 야외 방사를 잠시 쉬고 실내에서 지낼 수 있어요. 실내 장면 하나만으로 평소 사육 방식을 판단하기는 어려워요.",
-    }
+def _video_context(weekly: dict | None) -> dict:
+    source = weekly.get("sourceSha256") if weekly else None
+    if not isinstance(source, str) or not re.fullmatch(r"[a-f0-9]{64}", source):
+        return {}
     try:
         context = json.loads(VIDEO_CONTEXT_FILE.read_text(encoding="utf-8"))
-        if (isinstance(context, dict) and weekly
-                and isinstance(context.get("source_sha256"), str)
-                and re.fullmatch(r"[a-f0-9]{64}", context["source_sha256"])
-                and context["source_sha256"] == weekly.get("sourceSha256")):
-            notice = context.get("indoor_notice")
-            if isinstance(notice, dict) and all(isinstance(notice.get(key), str) and notice[key].strip() for key in ("heading", "body")):
-                indoor = notice
-    except (OSError, ValueError, TypeError):
-        pass
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(context, dict):
+        return {}
+    if context.get("source_sha256") == source:
+        return context
+    sources = context.get("by_source")
+    entry = sources.get(source) if isinstance(sources, dict) else None
+    return entry if isinstance(entry, dict) else {}
+
+
+def _video_guidance(context: dict) -> str:
+    indoor = {
+        "heading": "실내에서 지내기도 하나요?",
+        "body": "자연방사로 키우는 닭도 새에게 옮는 병을 막으려고 잠시 실내에서 지낼 때가 있어요.",
+    }
+    notice = context.get("indoor_notice")
+    if isinstance(notice, dict) and all(isinstance(notice.get(key), str) and notice[key].strip() for key in ("heading", "body")):
+        indoor = notice
     explanations = [
         indoor,
         {
             "heading": "한쪽에 모여 있는 건 왜일까요?",
-            "body": "닭은 무리를 이루고, 다른 닭이 먹기 시작하면 곁에서 함께 먹기도 해요. 모였다 흩어지고 다른 곳으로 오가는 모습도 함께 살펴보세요.",
+            "body": "닭은 다른 닭 곁에 모여서 함께 먹기도 해요. 한곳에 모였다가 다시 흩어지는 모습을 볼 수 있어요.",
         },
         {
-            "heading": "부리로 자기 깃털을 고르는 건 왜일까요?",
-            "body": "깃털 사이를 부리로 훑고 정리하는 몸단장이에요. 걷고 먹이를 찾는 모습과 함께 닭의 자연스러운 일상이에요.",
+            "heading": "닭이 왜 부리로 깃털을 만질까요?",
+            "body": "닭도 몸단장을 해요. 부리로 깃털을 쓸어 가지런히 정리해요.",
         },
         {
-            "heading": "많이 움직여야 좋은 건가요?",
-            "body": "닭도 먹이를 찾다가 쉬고, 깃털을 다듬으며 지내요. 움직임이 많거나 적은 순간만으로 건강 상태를 판단하지는 않아요. 그래프는 같은 영상 안에서 움직임이 어떻게 달라졌는지 보는 데 써주세요.",
+            "heading": "가만히 있는 닭은 뭐 하는 걸까요?",
+            "body": "닭도 돌아다니다 잠깐 쉬어요. 한 영상 안에서도 활발히 움직일 때와 조용히 쉴 때가 있어요.",
         },
     ]
     return "".join(
@@ -313,6 +321,13 @@ def render_report(code: str, analytics: dict) -> str:
     safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     template = Template(TEMPLATE_FILE.read_text(encoding="utf-8"))
     weekly = payload["weeklyVideo"]
+    context = _video_context(weekly)
+    story = context.get("story")
+    if not (weekly and isinstance(story, dict) and story.get("version") == weekly["version"]
+            and all(isinstance(story.get(key), str) and story[key].strip() for key in ("heading", "body"))):
+        story = {}
+    today = datetime.now(KST).date()
+    current_week = (today - timedelta(days=today.weekday())).isoformat()
     duration = weekly["duration"] if weekly else 19.958
     moments = weekly["moments"] if weekly else [
         {"time": time, "url": f"/assets/jcr-moment-{index}-v2.webp"}
@@ -345,7 +360,11 @@ def render_report(code: str, analytics: dict) -> str:
         video_poster_url=html.escape(payload["posterUrl"], quote=True),
         video_duration=f"{int(duration + 0.5)}초 영상",
         video_aspect="16 / 9",
-        video_guidance=_video_guidance(weekly),
+        video_guidance=_video_guidance(context),
+        video_story_label="이번 주 농장" if weekly and weekly.get("week") == current_week else "농장 소식",
+        video_story_reviewed="true" if story else "false",
+        video_story_title=html.escape(story.get("heading", "닭들이 지내는 모습이에요")),
+        video_story_body=html.escape(story.get("body", "닭들이 어디를 오가는지 영상에서 함께 살펴봐요.")),
         video_update=updated,
         video_update_hidden="" if updated else "hidden",
         video_moments="".join(moments_html),
