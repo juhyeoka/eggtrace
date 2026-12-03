@@ -28,9 +28,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 if __package__:
-    from .farm_story import PROMPT_VERSION, generate_story, measured_change
+    from .farm_story import generate_story, measured_change, story_prompt_version
 else:
-    from farm_story import PROMPT_VERSION, generate_story, measured_change
+    from farm_story import generate_story, measured_change, story_prompt_version
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -700,7 +700,7 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
     source_hash = sha256_file(input_path)
     options = {"pipeline": PIPELINE_VERSION, "source": source_hash, "week": week, "maxDuration": max_duration, "start": start_time, "detection": detector.metadata, "framing": framing, "cropY": crop_y, "observation": observation, "font": sha256_file(font_path) if font_path else None, "urlPrefix": url_prefix.rstrip("/")}
     if story_runtime:
-        options["storyPrompt"] = PROMPT_VERSION
+        options["storyPrompt"] = story_prompt_version(story_runtime)
     digest = hashlib.sha256(json.dumps(options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
     version = f"{week}-{digest}"
     output_root = output_root.resolve()
