@@ -204,6 +204,15 @@ class WeeklyReportTests(unittest.TestCase):
             self.assertIn(self.manifest['videos']['farm'], page)
             self.assertNotIn(story['heading'], page)
 
+    def test_measured_movement_is_the_main_story_when_no_draft_passes(self):
+        movement = '영상 중간에 움직임이 줄었다가 뒤쪽에서 다시 많아졌어요.'
+        self.manifest['movementNote'] = movement
+        self.write_manifest()
+        page = report_page.render_report('EGG-0001', {})
+        self.assertIn('data-story="measured"', page)
+        self.assertIn(f'id="video-insight-description">{movement}', page)
+        self.assertIn('영상의 앞, 가운데, 뒤를 나눠 닭들의 움직임을 비교했어요.', page)
+
 
 if __name__ == '__main__':
     unittest.main()

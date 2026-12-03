@@ -319,6 +319,13 @@ def _video_story(weekly: dict | None, context: dict) -> tuple[str, dict[str, str
                 "watch_for": watch_for,
                 "note": "인공지능이 영상의 장면을 살펴보고 쓴 글이에요.",
             }
+    movement = _story_text(weekly.get("movementNote"), 180)
+    if movement:
+        return "measured", {
+            "heading": "닭들의 움직임이 달라진 때",
+            "body": movement,
+            "note": "영상의 앞, 가운데, 뒤를 나눠 닭들의 움직임을 비교했어요.",
+        }
     return "fallback", {}
 
 

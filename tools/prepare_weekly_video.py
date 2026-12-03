@@ -28,9 +28,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 if __package__:
-    from .farm_story import PROMPT_VERSION, generate_story
+    from .farm_story import PROMPT_VERSION, generate_story, measured_change
 else:
-    from farm_story import PROMPT_VERSION, generate_story
+    from farm_story import PROMPT_VERSION, generate_story, measured_change
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -742,6 +742,9 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
             "editing": {"sourceDuration": round(info.duration, 3), "start": start, "end": round(start + analysis["duration"], 3), "strategy": "reviewed-window" if start_time is not None else "full-video" if info.duration <= max_duration else "detected-chicken-movement-window", **framing_plan.metadata()},
         }
         if story_runtime:
+            change = measured_change(analysis)
+            if change:
+                manifest["movementNote"] = change
             try:
                 manifest["story"] = generate_story(staging / "farm.mp4", analysis, story_runtime)
             except (OSError, ValueError, KeyError, TypeError, RuntimeError, cv2.error) as error:
