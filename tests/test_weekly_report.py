@@ -149,20 +149,59 @@ class WeeklyReportTests(unittest.TestCase):
     def test_reviewed_story_stays_with_the_matching_video_bundle(self):
         source = 'a' * 64
         self.manifest['sourceSha256'] = source
+        self.manifest['story'] = {
+            'model': 'qwen3-vl:4b',
+            'heading': '촬영된 닭들의 모습이에요',
+            'body': '닭들이 영상에 보여요.',
+            'watch_for': '화면 가운데를 함께 봐요.',
+        }
         self.write_manifest()
-        story = {'version': self.version, 'heading': '닭들이 사료통 옆을 오갔어요', 'body': '발판 <아래>도 보여요.'}
+        story = {
+            'version': self.version,
+            'heading': '닭들이 사료통 옆을 오갔어요',
+            'body': '발판 <아래>도 보여요.',
+            'watch_for': '발판 위와 아래를 살펴봐요.',
+            'note': '사료통 곁에 있는 닭들을 골라 보여 줘요.',
+        }
         self.context_path.write_text(json.dumps({'by_source': {source: {'story': story}}}))
         page = report_page.render_report('EGG-0001', {})
-        self.assertIn('data-reviewed="true"', page)
+        self.assertIn('data-story="reviewed"', page)
         self.assertIn(story['heading'], page)
         self.assertIn('발판 &lt;아래&gt;도 보여요.', page)
+        self.assertIn(story['watch_for'], page)
+        self.assertIn(story['note'], page)
+        self.assertNotIn(self.manifest['story']['heading'], page)
 
         for wrong_source, wrong_version in [('b' * 64, self.version), (source, 'another-release')]:
             self.context_path.write_text(json.dumps({'by_source': {
                 wrong_source: {'story': {**story, 'version': wrong_version}},
             }}))
             page = report_page.render_report('EGG-0001', {})
-            self.assertIn('data-reviewed="false"', page)
+            self.assertIn('data-story="generated"', page)
+            self.assertIn(self.manifest['story']['heading'], page)
+            self.assertNotIn(story['heading'], page)
+
+    def test_generated_story_must_be_complete_and_escapes_public_text(self):
+        story = {
+            'model': 'qwen3-vl:4b',
+            'heading': '닭들이 사료통 옆을 지나가요',
+            'body': '영상에서 본 내용이에요.',
+            'watch_for': '화면 <가운데>를 살펴봐요.',
+        }
+        self.manifest['story'] = story
+        self.write_manifest()
+        page = report_page.render_report('EGG-0001', {})
+        self.assertIn('data-story="generated"', page)
+        self.assertIn('화면 &lt;가운데&gt;를 살펴봐요.', page)
+        self.assertIn('인공지능이 영상의 장면을 살펴보고 쓴 글이에요.', page)
+
+        for candidate in (None, {**story, 'watch_for': None}, {**story, 'body': '닭' * 361}):
+            self.manifest['story'] = candidate
+            self.write_manifest()
+            page = report_page.render_report('EGG-0001', {})
+            self.assertIn('data-story="fallback"', page)
+            self.assertIn('닭들이 지내는 모습이에요', page)
+            self.assertIn(self.manifest['videos']['farm'], page)
             self.assertNotIn(story['heading'], page)
 
 

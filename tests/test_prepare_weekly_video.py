@@ -1,6 +1,5 @@
 """Regression checks for weekly publication safety and motion measurements."""
 
-import importlib.util
 from contextlib import redirect_stdout
 from io import StringIO
 import json
@@ -15,12 +14,7 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-
-SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "prepare_weekly_video.py"
-SPEC = importlib.util.spec_from_file_location("prepare_weekly_video", SCRIPT)
-weekly = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = weekly
-SPEC.loader.exec_module(weekly)
+from tools import prepare_weekly_video as weekly
 
 
 class TestSubjects:
@@ -161,6 +155,17 @@ class WeeklyVideoTests(unittest.TestCase):
                 again = weekly.prepare_video(source, week="2026-11-09", output_root=directory / "weekly", manifest_path=active, max_duration=30.0, observation="닭들이 지내는 모습을 담았어요.", detector=TestSubjects())
             self.assertEqual(again, manifest)
             self.assertEqual(json.loads(active.read_text()), manifest)
+            # A missing local language model must not prevent a complete video
+            # from going live, and must not reuse a differently configured bundle.
+            with patch.object(weekly, "generate_story", side_effect=TimeoutError("model busy")):
+                fallback = weekly.prepare_video(
+                    source, week="2026-11-09", output_root=directory / "fallback-weekly",
+                    manifest_path=directory / "fallback.json", detector=TestSubjects(),
+                    story_runtime=directory / "runtime.json",
+                )
+            self.assertNotIn("story", fallback)
+            self.assertNotEqual(fallback["version"], manifest["version"])
+            self.assertEqual(json.loads((directory / "fallback.json").read_text()), fallback)
             # A different mask model/options or reviewed start cannot reuse the
             # previous immutable release, even when the source is identical.
             changed = TestSubjects()

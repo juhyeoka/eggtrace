@@ -27,6 +27,11 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+if __package__:
+    from .farm_story import PROMPT_VERSION, generate_story
+else:
+    from farm_story import PROMPT_VERSION, generate_story
+
 
 ROOT = Path(__file__).resolve().parents[1]
 FPS = 24
@@ -674,7 +679,7 @@ def validate_release(directory: Path, manifest: dict[str, Any]) -> None:
         check_image(directory / Path(moment["url"]).name)
 
 
-def prepare_video(input_path: Path, *, week: str | None = None, output_root: Path = ROOT / "static" / "weekly", manifest_path: Path = ROOT / "configs" / "weekly_video.json", max_duration: float = 30, observation: str | None = None, font_path: Path | None = None, url_prefix: str = "/weekly", start_time: float | None = None, model_path: Path = MODEL_PATH, confidence: float = 0.4, detector: ChickenMaskDetector | None = None, framing: str = "source", crop_y: float = 0.68) -> dict[str, Any]:
+def prepare_video(input_path: Path, *, week: str | None = None, output_root: Path = ROOT / "static" / "weekly", manifest_path: Path = ROOT / "configs" / "weekly_video.json", max_duration: float = 30, observation: str | None = None, font_path: Path | None = None, url_prefix: str = "/weekly", start_time: float | None = None, model_path: Path = MODEL_PATH, confidence: float = 0.4, detector: ChickenMaskDetector | None = None, framing: str = "source", crop_y: float = 0.68, story_runtime: Path | None = None) -> dict[str, Any]:
     if not input_path.is_file():
         raise ValueError("The input video does not exist")
     if not math.isfinite(max_duration) or not 1 <= max_duration <= 300:
@@ -694,6 +699,8 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
     detector = detector or ChickenMaskDetector(model_path, confidence)
     source_hash = sha256_file(input_path)
     options = {"pipeline": PIPELINE_VERSION, "source": source_hash, "week": week, "maxDuration": max_duration, "start": start_time, "detection": detector.metadata, "framing": framing, "cropY": crop_y, "observation": observation, "font": sha256_file(font_path) if font_path else None, "urlPrefix": url_prefix.rstrip("/")}
+    if story_runtime:
+        options["storyPrompt"] = PROMPT_VERSION
     digest = hashlib.sha256(json.dumps(options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
     version = f"{week}-{digest}"
     output_root = output_root.resolve()
@@ -734,6 +741,11 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
             "detection": detector.metadata,
             "editing": {"sourceDuration": round(info.duration, 3), "start": start, "end": round(start + analysis["duration"], 3), "strategy": "reviewed-window" if start_time is not None else "full-video" if info.duration <= max_duration else "detected-chicken-movement-window", **framing_plan.metadata()},
         }
+        if story_runtime:
+            try:
+                manifest["story"] = generate_story(staging / "farm.mp4", analysis, story_runtime)
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError, cv2.error) as error:
+                print(f"Local farm story unavailable: {type(error).__name__}", file=sys.stderr)
         analysis.update(version=version, week=week, width=width, height=height, editing=manifest["editing"])
         atomic_json(staging / "analysis.json", analysis)
         atomic_json(staging / "manifest.json", manifest)
@@ -763,12 +775,13 @@ def main() -> int:
     parser.add_argument("--model", type=Path, default=MODEL_PATH, help="Local pinned official segmentation weights")
     parser.add_argument("--confidence", type=float, default=0.4)
     parser.add_argument("--observation", help="Optional reviewed observation for this specific footage")
+    parser.add_argument("--story-runtime", type=Path, help="Optional settings file for local farm story generation")
     parser.add_argument("--font", type=Path, help="Optional Korean font for small video labels")
     parser.add_argument("--url-prefix", default="/weekly")
     parser.add_argument("--json", action="store_true", help="Print the completed public manifest as JSON")
     args = parser.parse_args()
     try:
-        result = prepare_video(args.input, week=args.week, output_root=args.output_root, manifest_path=args.manifest, max_duration=args.max_duration, observation=args.observation, font_path=args.font, url_prefix=args.url_prefix, start_time=args.start, model_path=args.model, confidence=args.confidence, framing=args.framing, crop_y=args.crop_y)
+        result = prepare_video(args.input, week=args.week, output_root=args.output_root, manifest_path=args.manifest, max_duration=args.max_duration, observation=args.observation, font_path=args.font, url_prefix=args.url_prefix, start_time=args.start, model_path=args.model, confidence=args.confidence, framing=args.framing, crop_y=args.crop_y, story_runtime=args.story_runtime)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, json.JSONDecodeError, cv2.error) as error:
         print(f"Weekly video preparation failed: {error}", file=sys.stderr)
         return 1

@@ -9,11 +9,11 @@
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
   <link rel="preload" as="image" href="/assets/egg-hero-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=21-farm-story">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=22-farm-story">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=18-farm-story" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=19-farm-story" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -87,11 +87,12 @@
         <div class="video-caption" id="video-caption-block" hidden><h3 id="video-caption-title">농장 모습</h3><p id="video-caption">닭들이 지내는 모습을 담았어요.</p></div>
         <p class="video-error" id="video-error" hidden>영상을 불러오지 못했어요. <button type="button" id="retry-video">다시 시도</button></p>
       </div>
-      <aside class="video-insight" aria-labelledby="video-insight-title" data-reviewed="$video_story_reviewed">
+      <aside class="video-insight" aria-labelledby="video-insight-title" data-story="$video_story_origin">
         <span class="eyebrow">$video_story_label</span>
         <h3 id="video-insight-title">$video_story_title</h3>
         <p id="video-insight-description">$video_story_body</p>
-        <p class="insight-reason" id="video-insight-reason" hidden></p>
+        <p class="insight-watch" id="video-insight-watch" $video_story_watch_hidden>$video_story_watch</p>
+        <p class="insight-reason" id="video-insight-reason" $video_story_note_hidden>$video_story_note</p>
         <button class="insight-seek" type="button" id="video-peak" hidden>
           <svg class="icon fill"><use href="#i-play"/></svg> <span id="video-peak-label">닭들이 움직이는 장면 보기</span>
         </button>

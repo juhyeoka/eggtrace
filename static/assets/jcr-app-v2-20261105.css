@@ -318,6 +318,7 @@ html.modal-open { overflow:hidden; }
 .video-insight .eyebrow { margin-bottom:10px; }
 .video-insight h3 { font-size:23px; line-height:1.5; font-weight:600; letter-spacing:-.65px; }
 .video-insight>p { margin-top:13px; font-size:15px; line-height:1.75; color:var(--muted); }
+.video-insight .insight-watch { border-left:2px solid #b8c6ae; padding-left:12px; color:var(--ink); }
 .video-insight .insight-reason { border-top:1px solid #dfdfd9; padding-top:14px; margin-top:16px; color:#4b4b46; }
 .video-guide { margin-top:24px; padding:22px 26px; background:#faf8f4; border-radius:12px; }
 .video-guide>h3 { font-size:21px; font-weight:600; letter-spacing:-.6px; margin-bottom:15px; }

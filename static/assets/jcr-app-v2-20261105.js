@@ -260,14 +260,17 @@
     const { averageMotionPercent, peakMotionPercent, activeZoneLabel } = result.summary;
     if (averageMotionPercent > 0 && peakMotionPercent > 0) {
       const zone = friendlyZone(activeZoneLabel);
-      if (chickenOnly && zoneNames.includes(zone) && !document.querySelector('.video-insight[data-reviewed="true"]')) {
+      if (chickenOnly && zoneNames.includes(zone) && document.querySelector('.video-insight[data-story="fallback"]')) {
         text('video-insight-title', `화면 ${zone} 쪽에서 닭들이 많이 움직였어요`);
         text('video-insight-description', '닭들이 어떻게 움직이는지 한 장면씩 살펴봤어요.');
       }
-      text('video-insight-reason', chickenOnly
-        ? '인공지능이 앞뒤 장면을 비교해 닭들의 움직임이 잘 보이는 장면을 골랐어요.'
-        : '앞뒤 장면을 비교해 움직임이 잘 보이는 장면을 골랐어요.');
-      $('video-insight-reason').hidden = false;
+      const reason = $('video-insight-reason');
+      if (reason.hidden) {
+        reason.textContent = chickenOnly
+          ? '인공지능이 앞뒤 장면을 비교해 닭들의 움직임이 잘 보이는 장면을 골랐어요.'
+          : '앞뒤 장면을 비교해 움직임이 잘 보이는 장면을 골랐어요.';
+        reason.hidden = false;
+      }
       $('video-peak').hidden = false;
     }
     renderMode();

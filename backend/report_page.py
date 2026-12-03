@@ -286,6 +286,42 @@ def _video_context(weekly: dict | None) -> dict:
     return entry if isinstance(entry, dict) else {}
 
 
+def _story_text(value: object, max_length: int) -> str:
+    if not isinstance(value, str) or len(value) > max_length:
+        return ""
+    text = " ".join(value.split())
+    return text if text.isprintable() else ""
+
+
+def _video_story(weekly: dict | None, context: dict) -> tuple[str, dict[str, str]]:
+    if weekly is None:
+        return "fallback", {}
+    reviewed = context.get("story")
+    if isinstance(reviewed, dict) and reviewed.get("version") == weekly["version"]:
+        heading = _story_text(reviewed.get("heading"), 80)
+        body = _story_text(reviewed.get("body"), 360)
+        if heading and body:
+            return "reviewed", {
+                "heading": heading,
+                "body": body,
+                "watch_for": _story_text(reviewed.get("watch_for"), 220),
+                "note": _story_text(reviewed.get("note"), 180),
+            }
+    generated = weekly.get("story")
+    if isinstance(generated, dict) and _story_text(generated.get("model"), 100):
+        heading = _story_text(generated.get("heading"), 80)
+        body = _story_text(generated.get("body"), 360)
+        watch_for = _story_text(generated.get("watch_for"), 220)
+        if heading and body and watch_for:
+            return "generated", {
+                "heading": heading,
+                "body": body,
+                "watch_for": watch_for,
+                "note": "인공지능이 영상의 장면을 살펴보고 쓴 글이에요.",
+            }
+    return "fallback", {}
+
+
 def _video_guidance(context: dict) -> str:
     indoor = {
         "heading": "실내에서 지내기도 하나요?",
@@ -318,14 +354,13 @@ def _video_guidance(context: dict) -> str:
 def render_report(code: str, analytics: dict) -> str:
     """Return page HTML; the legacy analytics argument is kept for route compatibility."""
     payload = build_report_data(code)
-    safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     template = Template(TEMPLATE_FILE.read_text(encoding="utf-8"))
     weekly = payload["weeklyVideo"]
     context = _video_context(weekly)
-    story = context.get("story")
-    if not (weekly and isinstance(story, dict) and story.get("version") == weekly["version"]
-            and all(isinstance(story.get(key), str) and story[key].strip() for key in ("heading", "body"))):
-        story = {}
+    story_origin, story = _video_story(weekly, context)
+    if weekly:
+        weekly.pop("story", None)
+    safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     today = datetime.now(KST).date()
     current_week = (today - timedelta(days=today.weekday())).isoformat()
     duration = weekly["duration"] if weekly else 19.958
@@ -362,9 +397,13 @@ def render_report(code: str, analytics: dict) -> str:
         video_aspect="16 / 9",
         video_guidance=_video_guidance(context),
         video_story_label="이번 주 농장" if weekly and weekly.get("week") == current_week else "농장 소식",
-        video_story_reviewed="true" if story else "false",
+        video_story_origin=story_origin,
         video_story_title=html.escape(story.get("heading", "닭들이 지내는 모습이에요")),
         video_story_body=html.escape(story.get("body", "닭들이 어디를 오가는지 영상에서 함께 살펴봐요.")),
+        video_story_watch=html.escape(story.get("watch_for", "")),
+        video_story_watch_hidden="" if story.get("watch_for") else "hidden",
+        video_story_note=html.escape(story.get("note", "")),
+        video_story_note_hidden="" if story.get("note") else "hidden",
         video_update=updated,
         video_update_hidden="" if updated else "hidden",
         video_moments="".join(moments_html),

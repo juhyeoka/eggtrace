@@ -284,17 +284,23 @@ class Watcher:
         week = self.week or week_monday(self.now())
         generated_hash = None
         candidate = self.state_dir / f"candidate-{os.getpid()}-{time.time_ns()}.json"
+        command = [
+            self.python, str(self.repo / "tools/prepare_weekly_video.py"),
+            "--input", str(source), "--week", week,
+            "--output-root", str(self.repo / "static/weekly"),
+            "--manifest", str(candidate), "--json",
+        ]
+        story_runtime = self.state_dir / "farm-story-runtime.json"
+        if story_runtime.is_file():
+            command.extend(["--story-runtime", str(story_runtime)])
         try:
-            result = subprocess.run([
-                self.python, str(self.repo / "tools/prepare_weekly_video.py"),
-                "--input", str(source), "--week", week,
-                "--output-root", str(self.repo / "static/weekly"),
-                "--manifest", str(candidate), "--json",
-            ], cwd=self.repo, text=True, capture_output=True, timeout=1800)
+            result = subprocess.run(command, cwd=self.repo, text=True, capture_output=True, timeout=1950)
             if result.returncode:
                 raise PreparationError("영상을 준비하지 못했어요: " + safe_error(result.stderr))
             generated = candidate.read_bytes()
             manifest = json.loads(generated)
+            if story_runtime.is_file() and not manifest.get("story"):
+                self.log("농장 이야기 글을 만들지 못해 기본 안내와 함께 영상을 게시해요.")
             version, paths = self.bundle_paths(manifest, source_hash, week)
             if fingerprint(source) != source_info:
                 raise WatchError("준비하는 동안 원본 영상이 바뀌었어요. 복사가 끝나면 다시 확인할게요.")
