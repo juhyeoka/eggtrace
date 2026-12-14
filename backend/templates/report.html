@@ -9,11 +9,11 @@
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
   <link rel="preload" as="image" href="/assets/egg-hero-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=22-farm-story">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=23-store">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=19-farm-story" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=20-store" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -36,8 +36,8 @@
 
 <header class="site-header">
   <a class="brand" href="#home" aria-label="I4COMPANY 첫 화면"><span class="brand-wordmark"><img src="/assets/i4-wordmark-20261111.webp" width="2172" height="724" alt="I4COMPANY"></span></a>
-  <nav aria-label="주요 메뉴"><a href="#farm">농장</a><a href="#farm-video">영상</a><a href="#certifications">인증</a></nav>
-  <button class="header-shop" type="button" data-open-purchase aria-label="상품 정보 열기"><svg class="icon"><use href="#i-bag"/></svg><span>구매하기</span></button>
+  <nav aria-label="주요 메뉴"><a href="#farm">농장</a><a href="#farm-video">영상</a><a href="#certifications">인증</a><a href="#shop">상품</a></nav>
+  <a class="header-shop" $purchase_target><svg class="icon"><use href="#i-bag"/></svg><span>$purchase_label</span></a>
 </header>
 
 <main id="app-main">
@@ -129,12 +129,12 @@
 
   <section class="content-section page-shell shop-section" data-section="shop" id="shop" aria-labelledby="shop-title">
     <div class="shop-layout">
-      <div class="shop-image"><img src="/assets/egg-family-20261111.webp" width="1254" height="1254" alt="달걀을 먹으며 웃는 아이와 바구니에 담긴 달걀" loading="lazy"></div>
+      <div class="shop-image"><img src="/assets/i4ran-store-eggs-20261214.webp" width="640" height="640" alt="농장에서 갈색 달걀이 담긴 판을 들어 보이는 모습" loading="lazy"></div>
       <div class="shop-copy">
-        <p class="product-origin">난각번호 1번 · 무항생제</p>
-        <h2 class="page-title" id="shop-title">자연방사 유정란</h2>
-        <p class="product-count">20구 <span aria-hidden="true">/</span> 30구</p>
-        <p class="page-description">자연에서 자유롭게 자란 닭에게 클로렐라 배양액을 먹여요.<br>키우는 과정도 영상으로 함께 보여드려요.</p>
+        <p class="product-origin">충남 홍성산</p>
+        <h2 class="page-title" id="shop-title">$shop_title</h2>
+        <p class="page-description">클로렐라를 먹고 자란 닭이 낳은 당일 산란 유정란이에요. 받으신 달걀은 냉장 보관해 주세요.</p>
+        $shop_options
         <ul class="shop-features" aria-label="상품 특징">
           <li>난각번호 1번</li>
           <li>무항생제</li>
@@ -144,7 +144,6 @@
           <li class="nutrient-feature"><span>콜레스테롤 <strong>23% 감소</strong></span> <small>(일반 계란 대비)</small></li>
         </ul>
         <p class="nutrition-source">수원여자대학교 식품 분석 기준</p>
-        <button class="button button-dark full-width" type="button" data-open-purchase><svg class="icon"><use href="#i-bag"/></svg> 상품 정보 보기 <svg class="icon end"><use href="#i-arrow"/></svg></button>
       </div>
     </div>
   </section>
@@ -163,10 +162,9 @@
     <span>© I4COMPANY</span>
   </div>
 </footer>
-<button class="floating-shop" type="button" data-open-purchase aria-label="상품 정보 열기"><svg class="icon"><use href="#i-bag"/></svg><span>구매하기</span></button>
+<a class="floating-shop" $purchase_target><svg class="icon"><use href="#i-bag"/></svg><span>$purchase_label</span></a>
 
 <dialog class="farm-notice modal" id="farm-notice" aria-labelledby="notice-title"><h2 id="notice-title" class="sr-only">농장 안내</h2><div class="notice-content"><img src="/assets/farm-notice-20261105.png" width="1080" height="1350" alt="농장 방역 안내. 적용 기간 2026년 10월 20일부터 2027년 2월 28일까지, 발생 상황에 따라 조정 가능."></div><div class="notice-actions"><button type="button" id="notice-hide">오늘 하루 보지 않기</button><button type="button" data-close-dialog>닫기 <svg class="icon"><use href="#i-close"/></svg></button></div></dialog>
-<dialog class="purchase-dialog modal" id="purchase-dialog" aria-labelledby="purchase-title"><div class="dialog-header"><span>상품 정보</span><button class="icon-button" type="button" data-close-dialog aria-label="구매 화면 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="purchase-scroll"><div class="purchase-image"><img src="/assets/egg-family-20261111.webp" width="1254" height="1254" alt="달걀을 먹으며 웃는 아이와 바구니에 담긴 달걀"></div><h2 id="purchase-title">자연방사 유정란</h2><p class="purchase-subtitle">20구 / 30구</p><dl class="purchase-details"><div><dt>사육 과정</dt><dd>클로렐라 배양액 급여</dd></div><div><dt>구성</dt><dd>국내산 계란 20구 / 30구</dd></div><div><dt>난각번호</dt><dd>1번</dd></div><div><dt>인증</dt><dd>HACCP, 무항생제</dd></div></dl></div><div class="purchase-bottom"><a class="button button-dark full-width" id="purchase-link" hidden target="_blank" rel="noopener noreferrer">판매처에서 구매하기 <svg class="icon"><use href="#i-arrow"/></svg></a><button class="button button-unavailable full-width" id="purchase-pending" type="button" disabled>온라인 판매 준비 중</button></div></dialog>
 <dialog class="cert-dialog modal" id="cert-dialog" aria-labelledby="cert-dialog-title"><div class="dialog-header"><h2 id="cert-dialog-title">인증 정보</h2><button class="icon-button" type="button" data-close-dialog aria-label="인증 정보 닫기"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="cert-dialog-content">
   <img class="cert-dialog-mark" id="cert-dialog-image" alt="">
   <p id="cert-dialog-description"></p>

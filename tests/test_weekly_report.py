@@ -55,6 +55,20 @@ class WeeklyReportTests(unittest.TestCase):
     def write_manifest(self):
         self.manifest_path.write_text(json.dumps(self.manifest), encoding='utf-8')
 
+    def test_store_links_open_the_correct_product_for_each_quantity(self):
+        base = 'https://smartstore.naver.com/i4ran/products/'
+        products = [(15, 13500, '13947726677'), (20, 17900, '13947726708'),
+                    (30, 22900, '13947726742'), (60, 39900, '13947726782')]
+        with patch.dict('os.environ', {}, clear=True):
+            page = report_page.render_report('EGG-0001', {})
+        for quantity, price, product in products:
+            self.assertIn(f'class="shop-option" href="{base}{product}"', page)
+            self.assertIn(f'<span class="shop-option-count">{quantity}구</span>', page)
+            self.assertIn(f'<strong class="shop-option-price">{price:,}원</strong>', page)
+        for shortcut in ('header-shop', 'floating-shop'):
+            self.assertIn(f'class="{shortcut}" href="{base}13947726782"', page)
+        self.assertNotIn('온라인 판매 준비 중', page)
+
     def test_complete_portrait_release_replaces_all_initial_urls_and_moments(self):
         data = report_page.build_report_data('EGG-0001')
         self.assertEqual(data['videoUrl'], self.manifest['videos']['farm'])

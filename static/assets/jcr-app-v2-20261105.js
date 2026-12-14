@@ -69,12 +69,6 @@
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
     });
   });
-  document.querySelectorAll('[data-open-purchase]').forEach(button => button.addEventListener('click', () => openDialog($('purchase-dialog'))));
-  if (data.purchaseUrl) {
-    $('purchase-link').href = data.purchaseUrl;
-    $('purchase-link').hidden = false;
-    $('purchase-pending').hidden = true;
-  }
   document.querySelectorAll('[data-cert]').forEach(button => button.addEventListener('click', () => {
     const certificate = certificates[button.dataset.cert];
     const title = button.dataset.certTitle;
@@ -114,6 +108,14 @@
       });
     }, { rootMargin:'-18% 0px -55% 0px' });
     sections.forEach(section => sectionObserver.observe(section));
+    const shopOptions = document.querySelector('.shop-options');
+    if (shopOptions) {
+      const floatingShop = document.querySelector('.floating-shop');
+      const shopObserver = new IntersectionObserver(([entry]) => {
+        floatingShop.hidden = entry.isIntersecting;
+      });
+      shopObserver.observe(shopOptions);
+    }
     const playbackObserver = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) video.pause();
     }, { threshold:0 });

@@ -189,7 +189,25 @@ def _read_records(code: str) -> list[dict]:
     return records
 
 
-def _store_details() -> tuple[str, str]:
+def _purchase_url(url: object) -> str:
+    if not isinstance(url, str):
+        return ""
+    url = url.strip()
+    try:
+        parts = urlsplit(url)
+        valid = (
+            parts.scheme in ("http", "https")
+            and bool(parts.hostname)
+            and not any(character.isspace() or ord(character) < 32 for character in url)
+            and parts.username is None
+            and parts.password is None
+        )
+    except ValueError:
+        valid = False
+    return url if valid else ""
+
+
+def _store_details() -> tuple[str, str, list[dict]]:
     try:
         settings = json.loads(STORE_FILE.read_text(encoding="utf-8"))
         if not isinstance(settings, dict):
@@ -199,30 +217,56 @@ def _store_details() -> tuple[str, str]:
 
     name = settings.get("product_name")
     if not isinstance(name, str) or not name.strip():
-        name = "자연방사 유정란 20구 / 30구"
+        name = "자연방사 유정란"
 
-    url = os.environ.get("EGGTRACE_PURCHASE_URL", settings.get("purchase_url", ""))
-    if not isinstance(url, str):
-        return "", name.strip()
-    url = url.strip()
-    try:
-        parts = urlsplit(url)
-        valid = (
-            parts.scheme in ("http", "https")
-            and bool(parts.hostname)
-            and not any(ord(character) < 32 for character in url)
-            and parts.username is None
-            and parts.password is None
+    variants = []
+    configured = settings.get("variants")
+    for variant in configured if isinstance(configured, list) else []:
+        if not isinstance(variant, dict):
+            continue
+        quantity, price = variant.get("quantity"), variant.get("price")
+        url = _purchase_url(variant.get("url"))
+        if type(quantity) is int and quantity > 0 and type(price) is int and price > 0 and url:
+            variants.append({"quantity": quantity, "price": price, "url": url})
+
+    url = _purchase_url(os.environ.get("EGGTRACE_PURCHASE_URL", settings.get("purchase_url", "")))
+    return url, name.strip(), variants
+
+
+def _purchase_target(url: str) -> str:
+    if not url:
+        return 'href="#shop" aria-label="상품 보기"'
+    return f'href="{html.escape(url, quote=True)}" target="_blank" rel="noopener noreferrer" aria-label="스마트스토어 구매하기 (새 창)"'
+
+
+def _shop_options(name: str, variants: list[dict], purchase_url: str) -> str:
+    if not variants:
+        if purchase_url:
+            return f'<a class="button button-dark full-width" {_purchase_target(purchase_url)}>스마트스토어에서 구매하기</a>'
+        return '<p class="shop-order-info">온라인 판매 준비 중</p>'
+
+    items = []
+    for option in variants:
+        count = f'{option["quantity"]}구'
+        price = f'{option["price"]:,}원'
+        label = html.escape(f'{name} {count} {price} 스마트스토어 구매하기 (새 창)', quote=True)
+        items.append(
+            f'<li><a class="shop-option" href="{html.escape(option["url"], quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer" aria-label="{label}">'
+            f'<span class="shop-option-count">{count}</span>'
+            f'<strong class="shop-option-price">{price}</strong>'
+            '<span class="shop-option-action">구매하기</span></a></li>'
         )
-    except ValueError:
-        valid = False
-    return (url if valid else ""), name.strip()
+    return (
+        f'<ul class="shop-options" aria-label="구성별 구매">{"".join(items)}</ul>'
+        '<p class="shop-order-info">전 상품 무료배송. 최종 가격과 배송 일정은 스마트스토어에서 확인해 주세요.</p>'
+    )
 
 
 def build_report_data(code: str) -> dict:
     """Keep historical observations labelled with their actual recording period."""
     records = _read_records(code)
-    purchase_url, product_name = _store_details()
+    purchase_url, product_name, variants = _store_details()
     weekly_video = _weekly_video(code)
     dated = [row for row in records if row["timestamp"] is not None]
     latest = datetime.fromtimestamp(dated[-1]["timestamp"], KST) if dated else None
@@ -263,6 +307,7 @@ def build_report_data(code: str) -> dict:
         ],
         "purchaseUrl": purchase_url,
         "productName": product_name,
+        "productVariants": variants,
         "weeklyVideo": weekly_video,
         "videoUrl": weekly_video["videos"]["farm"] if weekly_video else "/videos/jcr-farm-web-20261105.mp4",
         "posterUrl": weekly_video["posters"]["farm"] if weekly_video else "/assets/jcr-farm-poster-v2.webp",
@@ -398,6 +443,10 @@ def render_report(code: str, analytics: dict) -> str:
     return template.substitute(
         product_code=html.escape(code, quote=True),
         report_json=safe_json,
+        shop_title=html.escape(payload["productName"]),
+        shop_options=_shop_options(payload["productName"], payload["productVariants"], payload["purchaseUrl"]),
+        purchase_target=_purchase_target(payload["purchaseUrl"]),
+        purchase_label="구매하기" if payload["purchaseUrl"] else "상품 보기",
         video_url=html.escape(payload["videoUrl"], quote=True),
         video_poster_url=html.escape(payload["posterUrl"], quote=True),
         video_duration=f"{int(duration + 0.5)}초 영상",

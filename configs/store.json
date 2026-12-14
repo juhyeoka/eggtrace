@@ -1,4 +1,10 @@
 {
-  "purchase_url": "",
-  "product_name": "자연방사 유정란 20구 / 30구"
+  "purchase_url": "https://smartstore.naver.com/i4ran/products/13947726782",
+  "product_name": "자연방사 유정란",
+  "variants": [
+    {"quantity": 15, "price": 13500, "url": "https://smartstore.naver.com/i4ran/products/13947726677"},
+    {"quantity": 20, "price": 17900, "url": "https://smartstore.naver.com/i4ran/products/13947726708"},
+    {"quantity": 30, "price": 22900, "url": "https://smartstore.naver.com/i4ran/products/13947726742"},
+    {"quantity": 60, "price": 39900, "url": "https://smartstore.naver.com/i4ran/products/13947726782"}
+  ]
 }
