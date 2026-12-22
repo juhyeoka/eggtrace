@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-11-16-90363eaa981e",
+  "week": "2026-11-16",
+  "createdAt": "2026-11-15T15:12:33+00:00",
+  "sourceSha256": "49cd026344cc0306877b26d5938d08722b5090fad98c801ef394c95596769373",
+  "duration": 22.583,
+  "width": 540,
+  "height": 960,
+  "aspectRatio": "540 / 960",
+  "analysisUrl": "/weekly/2026-11-16-90363eaa981e/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-11-16-90363eaa981e/farm.mp4",
+    "activity": "/weekly/2026-11-16-90363eaa981e/activity.mp4",
+    "density": "/weekly/2026-11-16-90363eaa981e/density.mp4",
+    "pattern": "/weekly/2026-11-16-90363eaa981e/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-11-16-90363eaa981e/farm.webp",
+    "activity": "/weekly/2026-11-16-90363eaa981e/activity.webp",
+    "density": "/weekly/2026-11-16-90363eaa981e/density.webp",
+    "pattern": "/weekly/2026-11-16-90363eaa981e/pattern.webp"
+  },
+  "posterTime": 11.5,
+  "moments": [
+    {
+      "time": 2.25,
+      "url": "/weekly/2026-11-16-90363eaa981e/moment-1.webp"
+    },
+    {
+      "time": 11.25,
+      "url": "/weekly/2026-11-16-90363eaa981e/moment-2.webp"
+    },
+    {
+      "time": 19.167,
+      "url": "/weekly/2026-11-16-90363eaa981e/moment-3.webp"
+    }
+  ],
+  "observation": "처음과 중간에는 움직임이 비슷해요. 끝 무렵에 통로 앞쪽 닭들이 자리를 옮길 때 움직임이 가장 컸어요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 22.567,
+    "start": 0.0,
+    "end": 22.583,
+    "strategy": "full-video"
+  },
+  "reanalysisOf": "2026-11-16-2d65244bf3cd"
+}

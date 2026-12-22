@@ -126,7 +126,68 @@ class WeeklyReportTests(unittest.TestCase):
         (self.root / "assets/jcr-farm-poster-v2.webp").write_bytes(b"poster")
         page = report_page.render_report("EGG-0001", {})
         self.assertIn('data-posted="2026-11-05"', page)
-        self.assertIn('href="/videos/jcr-farm-web-20261105.mp4"', page)
+        self.assertIn('href="?video=2026-11-05-legacy#farm-video"', page)
+        selected = report_page.render_report("EGG-0001", {}, video="2026-11-05-legacy")
+        self.assertIn('<source src="/videos/jcr-farm-web-20261105.mp4"', selected)
+        self.assertIn('class="video-analysis" hidden', selected)
+        self.assertNotIn(self.manifest['analysisUrl'], selected)
+
+    def test_archive_selection_binds_media_story_chart_and_moments_together(self):
+        version = "2026-11-09-aaaaaaaaaaaa"
+        directory = self.archived(version, "b", "2026-11-09T09:00:00Z")
+        clip = json.loads(json.dumps(self.manifest).replace(self.version, version))
+        clip.update(sourceSha256="b" * 64, week="2026-11-09", createdAt="2026-11-09T09:00:00Z")
+        for url in [*clip["videos"].values(), *clip["posters"].values(), *(item["url"] for item in clip["moments"])]:
+            (directory / Path(url).name).write_bytes(b"archived asset")
+        (directory / "manifest.json").write_text(json.dumps(clip))
+        (directory / "analysis.json").write_text(json.dumps({**self.analysis, "version": version}))
+        self.manifest.update(sourceSha256="a" * 64, archive=[version])
+        self.write_manifest()
+        story = {"version": version, "heading": "마당 영상", "body": "닭이 마당으로 걸어와요.",
+                 "preview": "마당 왼쪽에 <흰 닭>이 보여요.", "comparison": "나중에 더 많이 움직여요.",
+                 "start": 1.25, "button": "흰 닭 보기", "scenes": ["발판 위", "마당 <왼쪽>", "울타리 곁"]}
+        self.context_path.write_text(json.dumps({"by_source": {
+            "b"*64: {"story": story}, "a"*64: {"story": {"version": self.version, "heading": "오늘", "body": "최신 장면이에요."}}
+        }}))
+        main = report_page.render_report("EGG-0001", {})
+        self.assertIn("마당 왼쪽에 &lt;흰 닭&gt;이 보여요.", main)
+        self.assertLess(main.index('id="video-panel"'), main.index('id="past-videos"'))
+        self.assertLess(main.index('class="moment-grid"'), main.index('id="past-videos"'))
+        selected = report_page.render_report("EGG-0001", {}, video=version)
+        self.assertIn(f'<source src="{clip["videos"]["farm"]}"', selected)
+        self.assertIn('data-highlight="1.25"', selected)
+        self.assertIn('aria-current="true"', selected)
+        self.assertIn('마당 &lt;왼쪽&gt;', selected)
+        for value in (story["body"], story["button"], story["comparison"], clip["analysisUrl"],
+                      *clip["videos"].values(), *clip["posters"].values(), *(m["url"] for m in clip["moments"])):
+            self.assertIn(value, selected)
+        self.assertNotIn(self.manifest["analysisUrl"], selected)
+        self.assertNotIn("실내에서 지내기도", selected)
+        self.assertNotIn("archive-dialog", selected)
+        (directory / "analysis.json").write_text(json.dumps({**self.analysis, "version": self.version}))
+        broken = report_page.render_report("EGG-0001", {}, video=version)
+        self.assertIn(story["body"], broken)
+        self.assertIn('class="video-analysis" hidden', broken)
+        self.assertNotIn("analysis.json", broken)
+        for invalid in ('../' + version, "2026-11-09-bbbbbbbbbbbb", "<script>"):
+            self.assertEqual(report_page.render_report("EGG-0001", {}, video=invalid), main)
+
+    def test_generated_text_follows_a_video_into_the_archive(self):
+        version = "2026-11-09-111111111111"
+        folder = self.archived(version, "f", "2026-11-09T19:30:00Z")
+        path = folder / "manifest.json"
+        clip = json.loads(path.read_text())
+        clip["story"] = {"model":"test", "heading":"횃대 위", "body":"닭이 보여요. 나란히 앉아 있어요.", "watch_for":"발끝을 봐요."}
+        path.write_text(json.dumps(clip))
+        self.manifest["archive"] = [version]
+        self.write_manifest()
+        page = report_page.render_report("EGG-0001", {})
+        self.assertIn('<span class="archive-preview">닭이 보여요.</span>', page)
+        previous = report_page.render_report("EGG-0001", {}, video=version)
+        self.assertIn('id="video-insight-title">횃대 위', previous)
+        self.assertIn('나란히 앉아 있어요.', previous)
+        self.assertIn('발끝을 봐요.', previous)
+        self.assertIn('2026년 11월 10일', previous)
 
     def test_store_links_open_the_correct_product_for_each_quantity(self):
         base = 'https://smartstore.naver.com/i4ran/products/'

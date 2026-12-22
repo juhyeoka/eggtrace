@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-11-02-652bf6631b2a",
+  "week": "2026-11-02",
+  "createdAt": "2026-11-05T15:48:23+09:00",
+  "sourceSha256": "b94ce46d6d6c36a9d8f9be12c9bb016f2e6f61d88d4a00331a35f9c6eb419e08",
+  "duration": 19.958,
+  "width": 960,
+  "height": 540,
+  "aspectRatio": "960 / 540",
+  "analysisUrl": "/weekly/2026-11-02-652bf6631b2a/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-11-02-652bf6631b2a/farm.mp4",
+    "activity": "/weekly/2026-11-02-652bf6631b2a/activity.mp4",
+    "density": "/weekly/2026-11-02-652bf6631b2a/density.mp4",
+    "pattern": "/weekly/2026-11-02-652bf6631b2a/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-11-02-652bf6631b2a/farm.webp",
+    "activity": "/weekly/2026-11-02-652bf6631b2a/activity.webp",
+    "density": "/weekly/2026-11-02-652bf6631b2a/density.webp",
+    "pattern": "/weekly/2026-11-02-652bf6631b2a/pattern.webp"
+  },
+  "posterTime": 15.5,
+  "moments": [
+    {
+      "time": 2.0,
+      "url": "/weekly/2026-11-02-652bf6631b2a/moment-1.webp"
+    },
+    {
+      "time": 9.958,
+      "url": "/weekly/2026-11-02-652bf6631b2a/moment-2.webp"
+    },
+    {
+      "time": 16.917,
+      "url": "/weekly/2026-11-02-652bf6631b2a/moment-3.webp"
+    }
+  ],
+  "observation": "영상 중간에 오른쪽에 있던 닭들이 한데 모여요. 끝 무렵엔 왼쪽 마당으로 걸어 나오는 닭의 움직임이 눈에 띄어요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 19.958,
+    "start": 0,
+    "end": 19.958,
+    "strategy": "full-video"
+  },
+  "reanalysisOf": "2026-11-05-legacy"
+}

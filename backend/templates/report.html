@@ -9,11 +9,11 @@
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
   <link rel="preload" as="image" href="/assets/egg-hero-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=24-archive">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=25-stories">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=21-archive" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=22-stories" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -80,6 +80,7 @@
       <div class="video-meta">
         <span class="video-update" $video_update_hidden>$video_update</span>
         <span class="video-length" id="video-duration">$video_duration</span>
+        <a class="latest-link" href="/p/$product_code#farm-video" $latest_hidden>최신 영상</a>
         <a class="archive-jump" href="#past-videos" $archive_hidden>지난 영상 <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </div>
@@ -88,6 +89,12 @@
         <div class="video-frame" style="--video-aspect:$video_aspect">
           <video id="farm-player" controls playsinline muted preload="metadata" poster="$video_poster_url" aria-label="농장 영상"><source src="$video_url" type="video/mp4"></video>
           <button class="video-play" type="button" id="video-play" aria-label="영상 재생"><svg class="icon fill"><use href="#i-play"/></svg></button>
+        </div>
+        <div class="video-tabs" $video_analysis_hidden role="tablist" aria-label="영상 보기 선택">
+          <button type="button" role="tab" aria-selected="true" id="video-tab-farm" aria-controls="video-panel" data-mode="farm">농장 모습</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-activity" aria-controls="video-panel" data-mode="activity">움직임</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-density" aria-controls="video-panel" data-mode="density">움직인 곳</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-pattern" aria-controls="video-panel" data-mode="pattern">움직인 방향</button>
         </div>
         <div class="video-caption" id="video-caption-block" hidden><h3 id="video-caption-title">농장 모습</h3><p id="video-caption">닭들이 지내는 모습을 담았어요.</p></div>
         <p class="video-error" id="video-error" hidden>영상을 불러오지 못했어요. <button type="button" id="retry-video">다시 시도</button></p>
@@ -98,11 +105,29 @@
         <p id="video-insight-description">$video_story_body</p>
         <p class="insight-watch" id="video-insight-watch" $video_story_watch_hidden>$video_story_watch</p>
         <p class="insight-reason" id="video-insight-reason" $video_story_note_hidden>$video_story_note</p>
-        <button class="insight-seek" type="button" id="video-peak" hidden>
-          <svg class="icon fill"><use href="#i-play"/></svg> <span id="video-peak-label">닭들이 움직이는 장면 보기</span>
+        <button class="insight-seek" type="button" id="video-peak" $video_highlight>
+          <svg class="icon fill"><use href="#i-play"/></svg> <span id="video-peak-label">$video_highlight_label</span>
         </button>
       </aside>
     </div>
+    <div class="video-analysis" $video_analysis_hidden aria-label="영상 속 움직임">
+      <div class="analysis-panel" id="video-panel" role="tabpanel" aria-labelledby="video-tab-farm" aria-describedby="analysis-detail">
+        <div class="analysis-header">
+          <h3 id="analysis-title">언제 가장 분주했을까요?</h3>
+          <p class="clip-comparison" id="clip-comparison" $video_comparison_hidden>$video_comparison</p>
+          <p class="analysis-detail" id="analysis-detail">선이 높을수록 닭들이 더 많이 움직인 때예요.</p>
+        </div>
+        <div class="analysis-visual">
+        <div class="zone-grid" id="zone-grid" hidden aria-label="장소별 움직임"></div><div class="zone-legend" id="zone-legend" hidden><span>적게 움직임</span><i></i><span>많이 움직임</span></div>
+        <div class="chart-block" id="chart-block"><div class="chart-topline"><span id="chart-title">시간별 움직임</span><span id="current-time">00:00</span></div><div class="analysis-chart" id="analysis-chart" role="img" aria-label="시간별 움직임 그래프"></div><div class="chart-labels"><span>00:00</span><span id="chart-end">00:20</span></div><p class="chart-average-key">점선은 이 영상의 평균이에요</p></div>
+        </div>
+      </div>
+    <div class="moments"><div class="moments-heading"><h3>장면 골라 보기</h3></div><div class="moment-grid">$video_moments</div></div>
+    </div>
+    <details class="video-guide" $video_guide_hidden>
+      <summary>닭들은 어떻게 지내나요?</summary>
+      <div class="video-guide-list">$video_guidance</div>
+    </details>
     <section class="video-archive" id="past-videos" tabindex="-1" aria-labelledby="archive-title" $archive_hidden>
       <div class="archive-heading">
         <h3 id="archive-title">지난 농장 영상</h3>
@@ -119,29 +144,6 @@
       <ul class="archive-list" id="archive-list">$archive_items</ul>
       <button type="button" class="archive-more" id="archive-more" aria-controls="archive-list" hidden>이전 영상 더 보기</button>
     </section>
-    <section class="video-guide" aria-labelledby="video-guide-title">
-      <h3 id="video-guide-title">닭들은 이렇게 지내요</h3>
-      <div class="video-guide-list">$video_guidance</div>
-    </section>
-    <div class="video-analysis" aria-label="영상 속 움직임">
-    <div class="video-tabs" role="tablist" aria-label="영상 보기 선택">
-      <button type="button" role="tab" aria-selected="true" id="video-tab-farm" aria-controls="video-panel" data-mode="farm">농장 모습</button>
-      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-activity" aria-controls="video-panel" data-mode="activity">움직임</button>
-      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-density" aria-controls="video-panel" data-mode="density">움직인 곳</button>
-      <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-pattern" aria-controls="video-panel" data-mode="pattern">움직인 방향</button>
-    </div>
-      <div class="analysis-panel" id="video-panel" role="tabpanel" aria-labelledby="video-tab-farm" aria-describedby="analysis-detail">
-        <div class="analysis-header">
-          <h2 id="analysis-title">닭들이 언제 움직였을까요?</h2>
-          <p class="analysis-detail" id="analysis-detail">선이 높을수록 닭들이 더 많이 움직인 때예요.</p>
-        </div>
-        <div class="analysis-visual">
-        <div class="zone-grid" id="zone-grid" hidden aria-label="장소별 움직임"></div><div class="zone-legend" id="zone-legend" hidden><span>적게 움직임</span><i></i><span>많이 움직임</span></div>
-        <div class="chart-block" id="chart-block"><div class="chart-topline"><span id="chart-title">시간별 움직임</span><span id="current-time">00:00</span></div><div class="analysis-chart" id="analysis-chart" role="img" aria-label="시간별 움직임 그래프"></div><div class="chart-labels"><span>00:00</span><span id="chart-end">00:20</span></div><p class="chart-average-key">점선은 이 영상의 평균이에요</p></div>
-        </div>
-      </div>
-    <div class="moments"><div class="moments-heading"><h2>장면 골라 보기</h2><span>사진을 누르면 그 장면부터 볼 수 있어요.</span></div><div class="moment-grid">$video_moments</div></div>
-    </div>
   </section>
 
   <section class="content-section page-shell" data-section="certifications" id="certifications" aria-labelledby="cert-title">
@@ -191,13 +193,5 @@
   <p id="cert-dialog-description"></p>
   <a class="dialog-source" id="cert-dialog-source" target="_blank" rel="noopener noreferrer" hidden>인증 안내 더 보기 <svg class="icon"><use href="#i-arrow"/></svg></a>
 </div></dialog>
-<dialog class="archive-dialog modal" id="archive-dialog" aria-labelledby="archive-clip-title">
-  <div class="dialog-header">
-    <div><p id="archive-clip-date"></p><h2 id="archive-clip-title"></h2></div>
-    <button class="icon-button" type="button" data-close-dialog aria-label="지난 영상 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
-  </div>
-  <video id="archive-player" controls playsinline muted preload="none" aria-labelledby="archive-clip-title"></video>
-  <p class="video-error" id="archive-error" hidden>영상을 불러오지 못했어요. <button type="button" id="archive-retry">다시 시도</button></p>
-</dialog>
 </body>
 </html>

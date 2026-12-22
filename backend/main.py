@@ -163,10 +163,10 @@ def events(days: int = 30, farm_id: str = "farm1", lot_id: str = "lotA"):
 
 
 @app.get("/p/{code}", response_class=HTMLResponse)
-def product_page(code: str, days: int = 30, farm_id: str = "farm1", lot_id: str = "lotA"):
+def product_page(code: str, days: int = 30, farm_id: str = "farm1", lot_id: str = "lotA", video: str = ""):
     from backend.report_page import render_report
 
-    return HTMLResponse(render_report(code, {}))
+    return HTMLResponse(render_report(code, {}, video=video))
 
 
 # === EGGTRACE_REAL_ANALYTICS_API_V3_START ===

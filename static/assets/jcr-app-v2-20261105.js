@@ -14,7 +14,7 @@
   const tabs = [...document.querySelectorAll('[data-mode]')];
   const navLinks = [...document.querySelectorAll('.site-header nav a')];
   const modes = {
-    farm: { title:'농장 모습', analysis:'닭들이 언제 움직였을까요?', detail:'선이 높을수록 닭들이 더 많이 움직인 때예요.' },
+    farm: { title:'농장 모습', analysis:'언제 가장 분주했을까요?', detail:'선이 높을수록 영상에 잡힌 닭들의 움직임이 많았어요.' },
     activity: { title:'움직임', caption:'움직이는 모습을 찾아봐요', description:'움직임이 보이는 부분에 초록색을 칠했어요.', analysis:'닭들이 얼마나 움직였을까요?', detail:'선이 높게 올라간 때를 영상에서 찾아봐요.' },
     density: { title:'움직인 곳', caption:'어디에서 많이 움직였을까요?', description:'움직임이 많은 곳은 노랗거나 빨갛게 보여요.', analysis:'이 장면에서 많이 움직인 곳', detail:'화면을 아홉 칸으로 나눴어요. 색이 진한 칸에서 움직임이 더 많이 보였어요.' },
     pattern: { title:'움직인 방향', caption:'닭들이 어디로 갔을까요?', description:'화살표를 따라 닭들이 어느 쪽으로 움직였는지 볼 수 있어요.', analysis:'움직임이 달라지는 모습', detail:'선을 보면 움직임이 늘거나 줄어든 때를 알 수 있어요.' }
@@ -29,6 +29,7 @@
   const friendlyZone = name => zoneLabels[name] || name;
   let activeMode = 'farm';
   let analysis = null;
+  let analysisFailed = false;
   let graphPoints = [];
   let mediaChange = 0;
 
@@ -105,7 +106,8 @@
     const reset = $('archive-reset');
     const more = $('archive-more');
     const batch = 3;
-    let limit = batch;
+    const selected = past.findIndex(item => item.querySelector('[aria-current]'));
+    let limit = Math.max(batch, Math.ceil((selected + 1) / batch) * batch);
     const showArchive = () => {
       const date = picker.value;
       const match = date && picker.validity.valid && entries.find(item => item.dataset.posted <= date);
@@ -140,33 +142,7 @@
     });
     showArchive();
 
-    const dialog = $('archive-dialog');
-    const player = $('archive-player');
-    const error = $('archive-error');
-    const playClip = () => {
-      error.hidden = true;
-      player.load();
-      player.play().catch(() => { /* Native controls allow manual playback. */ });
-    };
-    $('archive-list').addEventListener('click', event => {
-      const link = event.target.closest('.archive-clip');
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
-      event.preventDefault();
-      text('archive-clip-date', link.querySelector('time').textContent + '에 올린 영상');
-      text('archive-clip-title', link.querySelector('strong').textContent);
-      player.poster = link.querySelector('img').src;
-      player.src = link.href;
-      openDialog(dialog);
-      playClip();
-    });
-    player.addEventListener('error', () => { if (dialog.open) error.hidden = false; });
-    $('archive-retry').addEventListener('click', playClip);
-    dialog.addEventListener('close', () => {
-      player.pause();
-      player.removeAttribute('src');
-      player.removeAttribute('poster');
-      player.load();
-    });
+    window.addEventListener('pageshow', showArchive);
   }
 
   // All sections stay in document order; header links are optional shortcuts.
@@ -190,7 +166,7 @@
       });
       floatingShop.hidden = visibleControls.size > 0;
     });
-    document.querySelectorAll('.shop-options, .video-archive').forEach(el => shopObserver.observe(el));
+    document.querySelectorAll('.shop-options, .video-archive, .video-layout').forEach(el => shopObserver.observe(el));
     const playbackObserver = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) video.pause();
     }, { threshold:0 });
@@ -261,7 +237,11 @@
     text('video-caption-title', mode.caption || '');
     text('video-caption', mode.description || '');
     text('analysis-title', mode.analysis);
+    const comparison = $('clip-comparison');
+    comparison.hidden = analysisFailed || !comparison.textContent || activeMode === 'density' || activeMode === 'pattern';
     text('analysis-detail', mode.detail);
+    $('video-panel').hidden = analysisFailed;
+    if (analysisFailed) return;
     $('zone-grid').hidden = activeMode !== 'density';
     $('zone-legend').hidden = activeMode !== 'density';
     $('chart-block').hidden = activeMode === 'density';
@@ -324,25 +304,32 @@
     button.addEventListener('click', () => seekTo(Number(button.dataset.seek)));
   });
   $('video-peak').addEventListener('click', () => {
-    if (analysis) seekTo(analysis.summary.peakTime);
+    const highlight = $('video-peak').dataset.highlight;
+    if (highlight !== undefined) seekTo(Number(highlight));
+    else if (analysis) seekTo(analysis.summary.peakTime);
   });
 
-  fetch(media.analysisUrl).then(response => {
+  async function loadAnalysis() {
+    const response = await fetch(media.analysisUrl);
     if (!response.ok) throw new Error('analysis unavailable');
-    return response.json();
-  }).then(result => {
+    const result = await response.json();
+    if ((result.version && result.version !== media.version) ||
+        (media.duration && Math.abs(result.duration - media.duration) > 0.1)) throw new Error('mismatched clip');
     if (!Array.isArray(result.frames) || !result.frames.length) throw new Error('no samples');
     analysis = result;
+    if (result.frames.slice(1).some(frame => frame.measured === false)) {
+      document.querySelector('.chart-average-key').textContent = '점선은 영상 평균이에요. 닭이 잘 보이지 않는 구간은 비워 뒀어요.';
+    }
     const chickenOnly = result.detection?.enabled === true;
     const { averageMotionPercent, peakMotionPercent, activeZoneLabel } = result.summary;
     if (averageMotionPercent > 0 && peakMotionPercent > 0) {
       const zone = friendlyZone(activeZoneLabel);
       if (chickenOnly && zoneNames.includes(zone) && document.querySelector('.video-insight[data-story="fallback"]')) {
-        text('video-insight-title', `화면 ${zone} 쪽에서 닭들이 많이 움직였어요`);
+        text('video-insight-title', `화면 ${zone}에서 닭들이 많이 움직였어요`);
         text('video-insight-description', '닭들이 어떻게 움직이는지 한 장면씩 살펴봤어요.');
       }
       const reason = $('video-insight-reason');
-      if (reason.hidden) {
+      if (reason.hidden && document.querySelector('.video-insight[data-story="fallback"]')) {
         reason.textContent = chickenOnly
           ? '인공지능이 앞뒤 장면을 비교해 닭들의 움직임이 잘 보이는 장면을 골랐어요.'
           : '앞뒤 장면을 비교해 움직임이 잘 보이는 장면을 골랐어요.';
@@ -351,11 +338,20 @@
       $('video-peak').hidden = false;
     }
     renderMode();
-  }).catch(() => {
-    $('analysis-chart').textContent = '그래프를 불러오지 못했어요.';
-    text('analysis-detail','위에 있는 농장 영상을 먼저 볼 수 있어요.');
-  });
-  renderMode();
+  }
+  if (media.analysisUrl) {
+    renderMode();
+    loadAnalysis().catch(() => {
+      analysis = null;
+      analysisFailed = true;
+      renderMode();
+    });
+  }
+
+  // A direct link to an archived clip opens the same player and its own report.
+  if (location.hash === '#farm-video' && new URLSearchParams(location.search).get('video') === media.version) {
+    attemptPlay();
+  }
 
   let hiddenUntil = 0;
   try { hiddenUntil = Number(localStorage.getItem(noticeKey)) || 0; } catch { /* Show the notice without storage. */ }
