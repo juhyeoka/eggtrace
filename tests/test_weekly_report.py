@@ -55,6 +55,79 @@ class WeeklyReportTests(unittest.TestCase):
     def write_manifest(self):
         self.manifest_path.write_text(json.dumps(self.manifest), encoding='utf-8')
 
+    def archived(self, version, source, stamp):
+        directory = self.weekly / version
+        directory.mkdir()
+        manifest = {
+            "schemaVersion": 1, "version": version, "createdAt": stamp, "duration": 22.583,
+            "sourceSha256": source * 64, "videos": {"farm": f"/weekly/{version}/farm.mp4"},
+            "posters": {"farm": f"/weekly/{version}/farm.webp"},
+        }
+        for name in ("farm.mp4", "farm.webp"):
+            (directory / name).write_bytes(b"media")
+        (directory / "manifest.json").write_text(json.dumps(manifest))
+        return directory
+
+    def test_archive_is_opt_in_sorted_by_korean_date_and_keeps_same_day_clips(self):
+        one = "2026-11-09-aaaaaaaaaaaa"
+        two = "2026-11-09-bbbbbbbbbbbb"
+        other = "2026-11-09-cccccccccccc"
+        self.archived(one, "a", "2026-11-08T15:01:00Z")
+        self.archived(two, "b", "2026-11-09T01:00:00Z")
+        self.archived(other, "c", "2026-11-11T04:00:00Z")
+        self.manifest["archive"] = [one, two, one, self.version]
+        self.write_manifest()
+        self.context_path.write_text(json.dumps({"archive_titles": {one: "마당 <왼쪽>"}}))
+        page = report_page.render_report("EGG-0001", {})
+        self.assertEqual(page.count('data-posted="2026-11-09"'), 2)
+        self.assertIn('data-posted="2026-11-16" data-current hidden', page)
+        self.assertLess(page.index(two), page.index(one))
+        self.assertIn("마당 &lt;왼쪽&gt;", page)
+        self.assertIn("0:23", page)
+        self.assertNotIn(other, page)
+        self.assertNotIn(one, report_page.render_report("EGG-OTHER", {}))
+        self.assertIn(f'<source src="{self.url}/farm.mp4"', page)
+
+    def test_archive_skips_duplicate_sources_bad_paths_and_other_products(self):
+        versions = [f"2026-11-09-{i:012x}" for i in range(10)]
+        self.manifest.update(sourceSha256="f" * 64, archive=versions + ["../private", {}, None])
+        self.write_manifest()
+        for version, source in zip(versions, "aafbcdbeef"):
+            self.archived(version, source, "2026-11-09T15:00:00Z")
+        (self.weekly / versions[3] / "farm.webp").unlink()
+        (self.weekly / versions[4] / "farm.mp4").write_bytes(b"")
+        for index, changes in (
+            (5, {"videos": {"farm": "https://other.invalid/other.mp4"}}),
+            (6, {"productCode": "EGG-OTHER"}),
+            (7, {"createdAt": "no date"}),
+            (8, {"version": versions[0]}),
+        ):
+            path = self.weekly / versions[index] / "manifest.json"
+            path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
+        page = report_page.render_report("EGG-0001", {})
+        self.assertIn(versions[0], page)
+        self.assertEqual(page.count("data-posted="), 2)
+        for version in versions[1:]:
+            self.assertNotIn(version, page)
+        (self.weekly / versions[0] / "manifest.json").write_text("{")
+        (self.weekly / versions[1] / "farm.mp4").unlink()
+        (self.weekly / versions[1] / "farm.mp4").symlink_to(self.release / "farm.mp4")
+        page = report_page.render_report("EGG-0001", {})
+        self.assertNotIn("data-posted=", page)
+        self.assertIn('aria-labelledby="archive-title" hidden', page)
+
+    def test_archive_legacy_clip_and_its_poster_must_both_exist(self):
+        self.manifest["archive"] = ["2026-11-05-legacy"]
+        self.write_manifest()
+        (self.root / "videos").mkdir()
+        (self.root / "assets").mkdir()
+        (self.root / "videos/jcr-farm-web-20261105.mp4").write_bytes(b"clip")
+        self.assertNotIn("data-posted=", report_page.render_report("EGG-0001", {}))
+        (self.root / "assets/jcr-farm-poster-v2.webp").write_bytes(b"poster")
+        page = report_page.render_report("EGG-0001", {})
+        self.assertIn('data-posted="2026-11-05"', page)
+        self.assertIn('href="/videos/jcr-farm-web-20261105.mp4"', page)
+
     def test_store_links_open_the_correct_product_for_each_quantity(self):
         base = 'https://smartstore.naver.com/i4ran/products/'
         products = [(15, 13500, '13947726677'), (20, 17900, '13947726708'),

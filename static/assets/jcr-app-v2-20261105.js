@@ -96,6 +96,79 @@
   });
   $('reopen-notice').addEventListener('click', showNotice);
 
+  // Dates are Korean calendar days. The purchase date stays in the browser.
+  const archive = $('past-videos');
+  if (!archive.hidden) {
+    const entries = [...$('archive-list').children];
+    const past = entries.filter(item => !item.hasAttribute('data-current'));
+    const picker = $('archive-date');
+    const reset = $('archive-reset');
+    const more = $('archive-more');
+    const batch = 3;
+    let limit = batch;
+    const showArchive = () => {
+      const date = picker.value;
+      const match = date && picker.validity.valid && entries.find(item => item.dataset.posted <= date);
+      const day = match && match.dataset.posted;
+      const visible = date ? entries.filter(item => item.dataset.posted === day) : past.slice(0, limit);
+      entries.forEach(item => { item.hidden = !visible.includes(item); });
+      more.hidden = !!date || limit >= past.length;
+      reset.hidden = !date;
+      text('archive-date-label', date ? date.replaceAll('-', '. ') : '구매일로 찾기');
+      let message = '달걀을 산 날짜를 고르면 그 무렵 영상이 나와요.';
+      if (date > picker.max) message = '오늘까지의 날짜를 골라 주세요.';
+      else if (date && !match) message = '첫 영상은 ' + past[past.length - 1].querySelector('time').textContent + '에 올렸어요.';
+      else if (date) message = day === date ? '이날 올린 영상이에요.' : '그날 기준으로 가장 최근에 올린 영상이에요.';
+      text('archive-message', message);
+    };
+    picker.parentElement.hidden = false;
+    picker.addEventListener('click', event => {
+      if (event.detail === 0) return;
+      try { picker.showPicker?.(); } catch { /* Native date entry is still available. */ }
+    });
+    picker.addEventListener('change', showArchive);
+    reset.addEventListener('click', () => {
+      picker.value = '';
+      showArchive();
+      picker.focus({preventScroll:true});
+    });
+    more.addEventListener('click', () => {
+      const next = past[limit];
+      limit += batch;
+      showArchive();
+      next.querySelector('a').focus();
+    });
+    showArchive();
+
+    const dialog = $('archive-dialog');
+    const player = $('archive-player');
+    const error = $('archive-error');
+    const playClip = () => {
+      error.hidden = true;
+      player.load();
+      player.play().catch(() => { /* Native controls allow manual playback. */ });
+    };
+    $('archive-list').addEventListener('click', event => {
+      const link = event.target.closest('.archive-clip');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+      event.preventDefault();
+      text('archive-clip-date', link.querySelector('time').textContent + '에 올린 영상');
+      text('archive-clip-title', link.querySelector('strong').textContent);
+      player.poster = link.querySelector('img').src;
+      player.src = link.href;
+      openDialog(dialog);
+      playClip();
+    });
+    player.addEventListener('error', () => { if (dialog.open) error.hidden = false; });
+    $('archive-retry').addEventListener('click', playClip);
+    dialog.addEventListener('close', () => {
+      player.pause();
+      player.removeAttribute('src');
+      player.removeAttribute('poster');
+      player.load();
+    });
+  }
+
   // All sections stay in document order; header links are optional shortcuts.
   if ('IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver(entries => {
@@ -108,14 +181,16 @@
       });
     }, { rootMargin:'-18% 0px -55% 0px' });
     sections.forEach(section => sectionObserver.observe(section));
-    const shopOptions = document.querySelector('.shop-options');
-    if (shopOptions) {
-      const floatingShop = document.querySelector('.floating-shop');
-      const shopObserver = new IntersectionObserver(([entry]) => {
-        floatingShop.hidden = entry.isIntersecting;
+    const floatingShop = document.querySelector('.floating-shop');
+    const visibleControls = new Set();
+    const shopObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visibleControls.add(entry.target);
+        else visibleControls.delete(entry.target);
       });
-      shopObserver.observe(shopOptions);
-    }
+      floatingShop.hidden = visibleControls.size > 0;
+    });
+    document.querySelectorAll('.shop-options, .video-archive').forEach(el => shopObserver.observe(el));
     const playbackObserver = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) video.pause();
     }, { threshold:0 });

@@ -118,6 +118,20 @@ class WeeklyVideoTests(unittest.TestCase):
             self.assertEqual(list((directory / "weekly").iterdir()), [])
             self.assertEqual(list(directory.glob(".weekly-staging-*")), [])
 
+    def test_reactivating_a_release_moves_the_previous_one_to_the_front(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            active = Path(temporary) / "active.json"
+            a, b = "2026-11-09-aaaaaaaaaaaa", "2026-11-16-bbbbbbbbbbbb"
+            weekly.atomic_json(active, {"version": b, "archive": [a, b, "../private", "2026-11-05-legacy"]})
+            release = {"version": a}
+            restored = weekly.activate_release(active, release)
+            self.assertEqual(restored["archive"], [b, "2026-11-05-legacy"])
+            self.assertEqual(json.loads(active.read_text()), restored)
+            self.assertNotIn("archive", release)
+            with self.assertRaises(ValueError):
+                weekly.activate_release(active, {"version": b, "archive": [a]})
+            self.assertEqual(json.loads(active.read_text()), restored)
+
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg tools are required")
     def test_default_full_source_release_has_one_timeline_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -133,7 +147,10 @@ class WeeklyVideoTests(unittest.TestCase):
                 writer.write(frame)
             writer.release()
             active = directory / "active.json"
+            previous = "2026-11-02-aaaaaaaaaaaa"
+            weekly.atomic_json(active, {"version": previous, "archive": ["2026-11-05-legacy"]})
             manifest = weekly.prepare_video(source, week="2026-11-09", output_root=directory / "weekly", manifest_path=active, observation="닭들이 지내는 모습을 담았어요.", detector=TestSubjects())
+            self.assertEqual(manifest["archive"], [previous, "2026-11-05-legacy"])
             self.assertEqual((manifest["width"], manifest["height"]), (96, 160))
             self.assertEqual(manifest["editing"]["framing"], "source")
             self.assertEqual(manifest["editing"]["outputAspectRatio"], "3:5")
@@ -141,6 +158,7 @@ class WeeklyVideoTests(unittest.TestCase):
             self.assertAlmostEqual(manifest["duration"], 2, places=2)
             self.assertNotIn(source.name, json.dumps(manifest))
             release = directory / "weekly" / manifest["version"]
+            self.assertNotIn("archive", json.loads((release / "manifest.json").read_text()))
             analysis = json.loads((release / "analysis.json").read_text())
             self.assertFalse(analysis["frames"][0]["measured"])
             self.assertTrue(analysis["detection"]["enabled"])

@@ -66,7 +66,7 @@ class WatcherGitTest(unittest.TestCase):
         self.git('config','user.email','watcher@example.invalid')
         self.git('config','commit.gpgsign','false')
         (self.repo/'configs').mkdir()
-        self.old_manifest=b'{"old":"keep this active"}\n'
+        self.old_manifest=b'{"version":"2026-11-09-123456abcdef","archive":["2026-11-05-legacy"]}\n'
         (self.repo/MANIFEST).write_bytes(self.old_manifest)
         (self.repo/'unrelated.txt').write_text('baseline\n')
         (self.repo/'.gitignore').write_text('*.mp4\n')
@@ -140,6 +140,21 @@ class WatcherGitTest(unittest.TestCase):
         self.watcher.run_once()
         self.assertEqual(self.git('rev-parse','HEAD'),commit)
         self.assertEqual(len(self.watcher.state['processed']),1)
+
+    def test_successive_publications_archive_only_the_prior_active_versions(self):
+        self.source()
+        self.settle()
+        first=json.loads((self.repo/MANIFEST).read_bytes())
+        self.assertEqual(first['archive'],['2026-11-09-123456abcdef','2026-11-05-legacy'])
+        first_bundle='static/weekly/'+first['version']+'/manifest.json'
+        original=self.git('show','HEAD:'+first_bundle)
+        self.assertNotIn('archive',json.loads(original))
+        self.source('next.mov',b'next farm video')
+        self.settle()
+        latest=json.loads(self.git_external('--git-dir='+str(self.remote),'show','main:'+MANIFEST))
+        self.assertEqual(latest['archive'],[first['version'],*first['archive']])
+        self.assertEqual(self.git('show','HEAD:'+first_bundle),original)
+        self.assertNotIn('archive',json.loads(self.git('show','HEAD:static/weekly/'+latest['version']+'/manifest.json')))
 
     def test_existing_staged_work_is_not_changed(self):
         self.source()
@@ -289,6 +304,8 @@ class WatcherGitTest(unittest.TestCase):
         self.watcher=self.make_watcher()
         self.assertEqual(self.watcher.run_once()['action'],'pending_checked')
         self.assertEqual(self.remote_head(),pending_commit)
+        active=json.loads(self.git_external('--git-dir='+str(self.remote),'show','main:'+MANIFEST))
+        self.assertEqual(active['archive'],['2026-11-09-123456abcdef','2026-11-05-legacy'])
         self.assertIn(digest(source),self.watcher.state['processed'])
         self.assertEqual(len(self.watcher.state['processed']),1)
         self.assertIsNone(self.watcher.state['pending'])

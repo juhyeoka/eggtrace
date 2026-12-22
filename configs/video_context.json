@@ -1,4 +1,9 @@
 {
+  "archive_titles": {
+    "2026-11-16-91ba7ed90760": "갈색 닭 무리 속 흰 닭",
+    "2026-11-16-2d65244bf3cd": "긴 통로를 오가는 닭들",
+    "2026-11-05-legacy": "마당에 햇볕이 들던 날"
+  },
   "source_sha256": "01a0c825d256938a0386ac58fb0e26c37c19ff7f0e00ec1c997fcf6fbda043e9",
   "indoor_notice": {
     "heading": "이번 영상은 왜 실내에서 찍었나요?",

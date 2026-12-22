@@ -14,6 +14,7 @@ from string import Template
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from tools.weekly_archive import LEGACY_VERSION, VERSION as WEEKLY_VERSION
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 EVENTS_FILE = BASE_DIR / "data" / "events.jsonl"
@@ -314,15 +315,17 @@ def build_report_data(code: str) -> dict:
     }
 
 
-def _video_context(weekly: dict | None) -> dict:
-    source = weekly.get("sourceSha256") if weekly else None
-    if not isinstance(source, str) or not re.fullmatch(r"[a-f0-9]{64}", source):
-        return {}
+def _read_video_context() -> dict:
     try:
         context = json.loads(VIDEO_CONTEXT_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    if not isinstance(context, dict):
+    return context if isinstance(context, dict) else {}
+
+
+def _video_context(weekly: dict | None, context: dict) -> dict:
+    source = weekly.get("sourceSha256") if weekly else None
+    if not isinstance(source, str) or not re.fullmatch(r"[a-f0-9]{64}", source):
         return {}
     if context.get("source_sha256") == source:
         return context
@@ -374,6 +377,100 @@ def _video_story(weekly: dict | None, context: dict) -> tuple[str, dict[str, str
     return "fallback", {}
 
 
+def _video_date(weekly: dict) -> datetime | None:
+    stamp = weekly.get("createdAt")
+    if isinstance(stamp, str):
+        try:
+            value = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            if value.tzinfo is not None:
+                return value.astimezone(KST)
+        except (ValueError, OverflowError):
+            pass
+    return None
+
+
+def _archived_video(version: str, code: str) -> dict | None:
+    """Only the original clip and poster are used in the independent archive player."""
+    try:
+        if version == LEGACY_VERSION:
+            # First public web edition, before versioned weekly media.
+            clip = {
+                "version": version, "createdAt": "2026-11-05T15:48:23+09:00", "duration": 19.958,
+                "videos": {"farm": "/videos/jcr-farm-web-20261105.mp4"},
+                "posters": {"farm": "/assets/jcr-farm-poster-v2.webp"},
+            }
+        else:
+            if not WEEKLY_VERSION.fullmatch(version):
+                return None
+            directory = WEEKLY_DIR / version
+            path = directory / "manifest.json"
+            if directory.is_symlink() or path.is_symlink():
+                return None
+            clip = json.loads(path.read_text(encoding="utf-8"), parse_constant=_invalid_json_number)
+            if (not isinstance(clip, dict) or clip.get("version") != version
+                    or clip.get("schemaVersion") != 1 or clip.get("productCode", code) != code
+                    or not re.fullmatch(r"[a-f0-9]{64}", clip.get("sourceSha256", ""))
+                    or clip["videos"]["farm"] != f"/weekly/{version}/farm.mp4"
+                    or clip["posters"]["farm"] != f"/weekly/{version}/farm.webp"):
+                return None
+        duration = _number(clip.get("duration"))
+        if duration is None or not 0 < duration <= 600:
+            return None
+        clip["duration"] = duration
+        for group in ("videos", "posters"):
+            media = WEEKLY_DIR.parent / clip[group]["farm"].lstrip("/")
+            if media.is_symlink() or not media.is_file() or not media.stat().st_size:
+                return None
+        return clip
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _archive_items(weekly: dict | None, code: str, current_title: str, context: dict) -> str:
+    if not weekly or code != "EGG-0001" or not isinstance(weekly.get("archive"), list):
+        return ""
+    titles = context.get("archive_titles")
+    source = weekly.get("sourceSha256")
+    seen = {source} if isinstance(source, str) else set()
+    clips = []
+    for version in weekly["archive"]:
+        if not isinstance(version, str) or version == weekly["version"]:
+            continue
+        clip = _archived_video(version, code)
+        if not clip or clip.get("sourceSha256") in seen:
+            continue
+        date = _video_date(clip)
+        if not date:
+            continue
+        seen.add(clip.get("sourceSha256"))
+        title = _story_text(titles.get(version), 80) if isinstance(titles, dict) else ""
+        if not title:
+            _, story = _video_story(clip, _video_context(clip, context))
+            title = story.get("heading", "농장에서 지내는 닭들")
+        clips.append((date, clip, title))
+    if not clips:
+        return ""
+    # Purchases since the latest upload should find that video, too.
+    if date := _video_date(weekly):
+        clips.append((date, weekly, current_title or "농장에서 지내는 닭들"))
+    items = []
+    for date, clip, title in sorted(clips, key=lambda row: row[0], reverse=True):
+        current = ' data-current hidden' if clip is weekly else ''
+        seconds = int(clip["duration"] + 0.5)
+        items.append(
+            f'<li data-posted="{date.date().isoformat()}"{current}>'
+            f'<a class="archive-clip" href="{html.escape(clip["videos"]["farm"], quote=True)}" aria-haspopup="dialog">'
+            '<span class="archive-still">'
+            f'<img loading="lazy" src="{html.escape(clip["posters"]["farm"], quote=True)}" alt="">'
+            f'<span class="archive-length"><svg class="icon fill" aria-hidden="true"><use href="#i-play"/></svg>'
+            f'{seconds // 60}:{seconds % 60:02d}</span></span>'
+            '<span class="archive-info">'
+            f'<time datetime="{date.date().isoformat()}">{date.year}년 {date.month}월 {date.day}일</time>'
+            f'<strong>{html.escape(title)}</strong></span></a></li>'
+        )
+    return "".join(items)
+
+
 def _video_guidance(context: dict) -> str:
     indoor = {
         "heading": "실내에서 지내기도 하나요?",
@@ -408,10 +505,13 @@ def render_report(code: str, analytics: dict) -> str:
     payload = build_report_data(code)
     template = Template(TEMPLATE_FILE.read_text(encoding="utf-8"))
     weekly = payload["weeklyVideo"]
-    context = _video_context(weekly)
+    video_settings = _read_video_context()
+    context = _video_context(weekly, video_settings)
     story_origin, story = _video_story(weekly, context)
+    archive_items = _archive_items(weekly, code, story.get("heading", ""), video_settings)
     if weekly:
         weekly.pop("story", None)
+        weekly.pop("archive", None)
     safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     today = datetime.now(KST).date()
     current_week = (today - timedelta(days=today.weekday())).isoformat()
@@ -431,15 +531,8 @@ def render_report(code: str, analytics: dict) -> str:
             f'<span><strong>{label}</strong><time>{stamp}</time>'
             '<svg class="icon fill"><use href="#i-play"/></svg></span></button>'
         )
-    updated = ""
-    if weekly and isinstance(weekly.get("createdAt"), str):
-        try:
-            timestamp = datetime.fromisoformat(weekly["createdAt"].replace("Z", "+00:00"))
-            if timestamp.tzinfo is not None:
-                published = timestamp.astimezone(KST)
-                updated = f"{published.month}월 {published.day}일 업데이트"
-        except ValueError:
-            pass
+    published = _video_date(weekly) if weekly else None
+    updated = f"{published.month}월 {published.day}일 업데이트" if published else ""
     return template.substitute(
         product_code=html.escape(code, quote=True),
         report_json=safe_json,
@@ -451,6 +544,9 @@ def render_report(code: str, analytics: dict) -> str:
         video_poster_url=html.escape(payload["posterUrl"], quote=True),
         video_duration=f"{int(duration + 0.5)}초 영상",
         video_aspect="16 / 9",
+        archive_items=archive_items,
+        archive_hidden="" if archive_items else "hidden",
+        archive_today=today.isoformat(),
         video_guidance=_video_guidance(context),
         video_story_label="이번 주 농장" if weekly and weekly.get("week") == current_week else "농장 소식",
         video_story_origin=story_origin,

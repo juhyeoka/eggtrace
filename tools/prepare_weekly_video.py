@@ -29,8 +29,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 if __package__:
     from .farm_story import generate_story, measured_change, story_prompt_version
+    from .weekly_archive import with_archive
 else:
     from farm_story import generate_story, measured_change, story_prompt_version
+    from weekly_archive import with_archive
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -260,6 +262,12 @@ def atomic_json(path: Path, payload: dict[str, Any]) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
+
+
+def activate_release(path: Path, release: dict[str, Any]) -> dict[str, Any]:
+    active = with_archive(release, path.read_bytes() if path.exists() else None)
+    atomic_json(path, active)
+    return active
 
 
 def small_gray(frame: np.ndarray) -> np.ndarray:
@@ -712,8 +720,7 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
         if cached.get("version") != version or cached.get("sourceSha256") != source_hash:
             raise ValueError("The immutable release directory is not the expected video")
         validate_release(final_directory, cached)
-        atomic_json(manifest_path, cached)
-        return cached
+        return activate_release(manifest_path, cached)
     info = probe_video(input_path)
     if start_time is not None and start_time > info.duration - 1:
         raise ValueError("--start must leave at least one second of footage")
@@ -761,8 +768,7 @@ def prepare_video(input_path: Path, *, week: str | None = None, output_root: Pat
                 raise ValueError("Another video already occupies this release directory")
             validate_release(final_directory, concurrent)
             manifest = concurrent
-    atomic_json(manifest_path, manifest)
-    return manifest
+    return activate_release(manifest_path, manifest)
 
 
 def main() -> int:

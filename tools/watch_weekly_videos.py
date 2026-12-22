@@ -18,12 +18,16 @@ import tempfile
 import time
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from .weekly_archive import VERSION, with_archive
+else:
+    from weekly_archive import VERSION, with_archive
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INBOX = Path.home() / "Documents" / "Eggtrace 영상함"
 DEFAULT_STATE = Path.home() / "Library" / "Application Support" / "EggtraceWeekly"
 MANIFEST = "configs/weekly_video.json"
 EXTENSIONS = {".mp4", ".mov", ".m4v"}
-VERSION = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-f0-9]{12}$")
 KST = ZoneInfo("Asia/Seoul")
 
 
@@ -297,14 +301,15 @@ class Watcher:
             result = subprocess.run(command, cwd=self.repo, text=True, capture_output=True, timeout=1950)
             if result.returncode:
                 raise PreparationError("영상을 준비하지 못했어요: " + safe_error(result.stderr))
-            generated = candidate.read_bytes()
-            manifest = json.loads(generated)
+            manifest = json.loads(candidate.read_bytes())
             if story_runtime.is_file() and not manifest.get("story"):
                 self.log("농장 이야기 글을 만들지 못해 기본 안내와 함께 영상을 게시해요.")
             version, paths = self.bundle_paths(manifest, source_hash, week)
             if fingerprint(source) != source_info:
                 raise WatchError("준비하는 동안 원본 영상이 바뀌었어요. 복사가 끝나면 다시 확인할게요.")
             self.preflight(expected_head=before_head)
+            active = with_archive(manifest, before)
+            generated = (json.dumps(active, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
             generated_hash = hashlib.sha256(generated).hexdigest()
             pending = {
                 "sourceSha256": source_hash, "sourceName": source.name, "week": week,
@@ -352,6 +357,7 @@ class Watcher:
     def mark_published(self, source):
         head = self.preflight()
         manifest = json.loads(self.manifest_path.read_text())
+        manifest.pop("archive", None)  # Only the release itself is in the immutable bundle.
         source_hash = digest(source)
         version, _ = self.bundle_paths(manifest, source_hash, manifest.get("week", ""))
         self.finish({"sourceSha256": source_hash, "week": manifest["week"], "version": version, "commit": head})
