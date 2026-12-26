@@ -14,10 +14,10 @@
   const tabs = [...document.querySelectorAll('[data-mode]')];
   const navLinks = [...document.querySelectorAll('.site-header nav a')];
   const modes = {
-    farm: { title:'농장 모습', analysis:'언제 가장 분주했을까요?', detail:'선이 높을수록 닭들이 많이 움직인 때예요.' },
-    activity: { title:'움직임', caption:'움직이는 모습을 찾아봐요', description:'움직임이 보이는 부분에 초록색을 칠했어요.', analysis:'닭들이 얼마나 움직였을까요?', detail:'선이 높게 올라간 때를 영상에서 찾아봐요.' },
-    density: { title:'움직인 곳', caption:'어디에서 많이 움직였을까요?', description:'움직임이 많은 곳은 노랗거나 빨갛게 보여요.', analysis:'이 장면에서 많이 움직인 곳', detail:'화면을 아홉 칸으로 나눴어요. 색이 진한 칸에서 움직임이 더 많이 보였어요.' },
-    pattern: { title:'움직인 방향', caption:'닭들이 어디로 갔을까요?', description:'화살표를 따라 닭들이 어느 쪽으로 움직였는지 볼 수 있어요.', analysis:'움직임이 달라지는 모습', detail:'선을 보면 움직임이 늘거나 줄어든 때를 알 수 있어요.' }
+    farm: { title:'농장 모습', analysis:'닭들이 가장 바빴던 순간', question:'이 선은 무슨 뜻이에요?', detail:'닭들이 많이 움직이면 선이 올라가요. 점선은 영상 전체의 평균이에요.' },
+    activity: { title:'움직임', description:'닭이 움직인 자리에 초록색이 보여요.', analysis:'닭들이 움직일 때', question:'초록색이 왜 깜빡여요?', detail:'닭이 걸음을 멈추면 발밑의 초록색도 사라져요. 가만히 서서 고개만 까딱일 땐 머리 쪽을 보세요.' },
+    density: { title:'움직인 곳', description:'움직임이 많을수록 노란색에서 빨간색으로 바뀌어요.', analysis:'어디가 가장 북적일까요?', question:'왜 아홉 칸이에요?', detail:'영상과 같은 자리끼리 맞춰 볼 수 있게 나눴어요. 오른쪽 아래가 진해지면 영상에서도 그쪽을 보세요.' },
+    pattern: { title:'움직인 방향', description:'화살표는 닭이 움직이는 쪽을 가리켜요.', analysis:'움직임이 많아진 순간', question:'화살표가 왜 엇갈려요?', detail:'나란히 걷다가도 한 마리가 돌아서면 화살표가 갈라져요. 그래프의 선은 방향에 상관없이 움직임이 많을수록 높아져요.' }
   };
   const media = data.weeklyVideo || {
     analysisUrl:'/assets/jcr-video-analysis-20261105.json?v=5-friendly',
@@ -35,19 +35,19 @@
 
   const certificates = {
     haccp: {
-      description: '식품을 만들고 포장하는 동안 안전을 해칠 수 있는 요소를 찾아 관리하는 기준이에요.',
+      description: '해썹이라고 읽어요. 달걀을 다루는 과정에서 어떤 위험이 있는지 미리 살피고, 정해진 단계마다 잘 관리하는지 확인해요.',
       source: 'https://www.standard.go.kr/KSCI/crtfcSystem/searchCrtfcSystemView.do?crtfcstId=0000000470&crtfcstReformNo=0000&firstChk=ok&menuId=60373&topMenuId=536&upperMenuId=537&viewPage=system'
     },
     antibiotic: {
-      description: '사료와 사육 관리가 무항생제축산물 기준에 맞는지 확인하는 인증이에요.',
+      description: '닭에게 어떤 사료를 먹였는지, 어떻게 돌봤는지 살펴 무항생제 인증 기준에 맞는지 확인해요.',
       source: 'https://www.naqs.go.kr/hp/contents/contentsTab.do?menuId=MN20390'
     },
     sixth: {
-      description: '농산물을 생산하면서 가공이나 판매, 체험 사업도 함께 운영하는 곳에 주는 인증이에요.',
+      description: '농산물을 기르는 일에 가공, 판매, 농장 체험 같은 일을 더한 곳에서 받을 수 있어요.',
       source: 'https://xn--980b99s59h34f6tl.com/home/biz/company.cs?act=view&idx=4504'
     },
     naepo: {
-      description: '내포천애는 홍성군에서 함께 사용하는 농특산물 브랜드예요.',
+      description: '홍성군의 농특산물이 함께 쓰는 이름이에요. 우리 달걀 포장에서도 이 마크를 찾을 수 있어요.',
       source: 'https://council.hongseong.go.kr/kr/speakfiveBBSview.do?flag=all&list_style=&page=17&schwrd=&uid=C38E22E0733D88B21D7A1C5CB1346289'
     }
   };
@@ -96,6 +96,21 @@
     notice.close();
   });
   $('reopen-notice').addEventListener('click', showNotice);
+
+  const friends = document.querySelectorAll('details.friend');
+  friends.forEach(friend => friend.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && friend.open) friend.open = false;
+  }));
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const greet = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('greet');
+        greet.unobserve(entry.target);
+      }
+    }, {threshold:.4});
+    friends.forEach(friend => greet.observe(friend));
+  }
 
   // Leave touch, trackpad and keyboard scrolling to the browser.
   const archive = $('past-videos');
@@ -169,7 +184,7 @@
       }
       if (wasVisible && visiblePlayback.size === 0) video.pause();
     });
-    document.querySelectorAll('.video-layout, .video-analysis').forEach(el => playbackObserver.observe(el));
+    document.querySelectorAll('.video-layout, .analysis-panel').forEach(el => playbackObserver.observe(el));
   }
 
   const syncPlay = () => { playButton.hidden = !video.paused && !video.ended; };
@@ -203,7 +218,7 @@
     }).join('');
     const averageY = 76 - analysis.summary.averageMotionPercent / max * 70;
     $('analysis-chart').innerHTML = `<svg viewBox="0 0 320 80" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M0 25H320M0 55H320" fill="none" stroke="#edf0f3"/><line class="chart-average" x1="4" x2="316" y1="${averageY}" y2="${averageY}" stroke="#7e857e" stroke-width="1" stroke-dasharray="4 3"/>${waves}<line id="chart-cursor" x1="4" x2="4" y1="0" y2="80" stroke="${color}" stroke-width="1" opacity=".4"/><circle id="chart-point" cx="4" cy="76" r="3.5" fill="${color}"/></svg>`;
-    $('analysis-chart').setAttribute('aria-label', '영상 속 움직임 그래프. 선이 높을수록 움직임이 많은 때예요.');
+    $('analysis-chart').setAttribute('aria-label', '닭들이 많이 움직일 때 선이 올라가요. 점선은 영상 전체의 평균이에요.');
   }
   function updateFrame() {
     if (!analysis) return;
@@ -233,9 +248,9 @@
   function renderMode() {
     const mode = modes[activeMode];
     $('video-caption-block').hidden = activeMode === 'farm';
-    text('video-caption-title', mode.caption || '');
     text('video-caption', mode.description || '');
     text('analysis-title', mode.analysis);
+    text('chart-question', mode.question);
     const comparison = $('clip-comparison');
     comparison.hidden = analysisFailed || !comparison.textContent || activeMode === 'density' || activeMode === 'pattern';
     text('analysis-detail', mode.detail);
@@ -246,7 +261,7 @@
     $('chart-block').hidden = activeMode === 'density';
     if (!analysis) { $('analysis-chart').textContent = '움직임 그래프를 불러오는 중이에요.'; return; }
     const duration = `${Math.round(analysis.duration)}초`;
-    text('video-duration', `${duration} 영상`); text('chart-end', clock(Math.round(analysis.duration))); text('chart-title', '시간에 따른 움직임');
+    text('video-duration', `${duration} 영상`); text('chart-end', clock(Math.round(analysis.duration)));
     drawChart(); updateFrame();
   }
   $('zone-grid').innerHTML = zoneNames.map(name => `<div><span>${name}</span><strong>적음</strong></div>`).join('');
@@ -317,7 +332,7 @@
     if (!Array.isArray(result.frames) || !result.frames.length) throw new Error('no samples');
     analysis = result;
     if (result.frames.slice(1).some(frame => frame.measured === false)) {
-      document.querySelector('.chart-average-key').textContent = '점선은 영상 평균이에요. 닭이 잘 보이지 않는 구간은 비워 뒀어요.';
+      document.querySelector('.chart-average-key').textContent = '평균 움직임 · 닭이 잘 안 보일 때는 선이 잠깐 끊겨요.';
     }
     const chickenOnly = result.detection?.enabled === true;
     const { averageMotionPercent, peakMotionPercent, activeZoneLabel } = result.summary;
@@ -325,14 +340,7 @@
       const zone = friendlyZone(activeZoneLabel);
       if (chickenOnly && zoneNames.includes(zone) && document.querySelector('.video-insight[data-story="fallback"]')) {
         text('video-insight-title', `화면 ${zone}에서 닭들이 많이 움직였어요`);
-        text('video-insight-description', '닭들이 어떻게 움직이는지 한 장면씩 살펴봤어요.');
-      }
-      const reason = $('video-insight-reason');
-      if (reason.hidden && document.querySelector('.video-insight[data-story="fallback"]')) {
-        reason.textContent = chickenOnly
-          ? '인공지능이 앞뒤 장면을 비교해 닭들의 움직임이 잘 보이는 장면을 골랐어요.'
-          : '앞뒤 장면을 비교해 움직임이 잘 보이는 장면을 골랐어요.';
-        reason.hidden = false;
+        text('video-insight-description', '아래 버튼을 누르면 닭들이 가장 바빴던 순간부터 다시 볼 수 있어요.');
       }
       $('video-peak').hidden = false;
     }

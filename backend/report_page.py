@@ -261,12 +261,7 @@ def _shop_options(name: str, variants: list[dict], purchase_url: str) -> str:
             f'<strong class="shop-option-price">{price}</strong>'
             '<span class="shop-option-action">구매하기</span></a></li>'
         )
-    return (
-        f'<ul class="shop-options" aria-label="구성별 구매">{"".join(items)}</ul>'
-        '<div class="shop-shipping"><img src="/assets/farm-friends/delivery.webp" width="260" height="242" alt="" loading="lazy">'
-        '<div><strong>몇 구를 골라도 무료배송이에요.</strong>'
-        '<p class="shop-order-info">가격과 배송일은 주문 전에 스마트스토어에서 확인해 주세요.</p></div></div>'
-    )
+    return f'<ul class="shop-options" aria-label="수량별 구매">{"".join(items)}</ul>'
 
 
 def build_report_data(code: str) -> dict:
@@ -371,14 +366,12 @@ def _video_story(weekly: dict | None, context: dict) -> tuple[str, dict[str, str
                 "heading": heading,
                 "body": body,
                 "watch_for": watch_for,
-                "note": "인공지능이 영상의 장면을 살펴보고 쓴 글이에요.",
             }
     movement = _story_text(weekly.get("movementNote"), 180)
     if movement:
         return "measured", {
-            "heading": "닭들의 움직임이 달라진 때",
+            "heading": "닭들이 가장 바빴던 순간",
             "body": movement,
-            "note": "영상의 앞, 가운데, 뒤를 나눠 닭들의 움직임을 비교했어요.",
         }
     return "fallback", {}
 
@@ -491,7 +484,7 @@ def _archive_items(clips: list, selected: dict | None, settings: dict) -> str:
 def _video_guidance(context: dict) -> str:
     indoor = {
         "heading": "실내에서 지내기도 하나요?",
-        "body": "자연방사로 키우는 닭도 새에게 옮는 병을 막으려고 잠시 실내에서 지낼 때가 있어요.",
+        "body": "네. 야생 새에게서 병이 옮을 수 있는 시기엔 자연방사로 키우는 닭들도 잠시 실내에서 지내요.",
     }
     notice = context.get("indoor_notice")
     if isinstance(notice, dict) and all(isinstance(notice.get(key), str) and notice[key].strip() for key in ("heading", "body")):
@@ -499,16 +492,16 @@ def _video_guidance(context: dict) -> str:
     explanations = [
         indoor,
         {
-            "heading": "한쪽에 모여 있는 건 왜일까요?",
-            "body": "닭은 다른 닭 곁에 모여서 함께 먹기도 해요. 한곳에 모였다가 다시 흩어지는 모습을 볼 수 있어요.",
+            "heading": "왜 한쪽에 옹기종기 모여 있나요?",
+            "body": "닭들은 여럿이 모여 모이를 먹곤 해요. 한 마리가 바닥을 쪼면 옆에 있던 닭도 슬그머니 다가오죠.",
         },
         {
-            "heading": "닭이 왜 부리로 깃털을 만질까요?",
-            "body": "닭도 몸단장을 해요. 부리로 깃털을 쓸어 가지런히 정리해요.",
+            "heading": "부리로 깃털을 자꾸 만져요.",
+            "body": "몸단장하는 중이에요. 빗으로 머리를 빗듯이 부리로 깃털을 하나씩 고르고 있어요.",
         },
         {
-            "heading": "가만히 있는 닭은 뭐 하는 걸까요?",
-            "body": "닭도 돌아다니다 잠깐 쉬어요. 한 영상 안에서도 활발히 움직일 때와 조용히 쉴 때가 있어요.",
+            "heading": "가만히 서 있는 닭은 쉬는 건가요?",
+            "body": "그럴 때도 있어요. 발은 가만히 둔 채 고개만 돌려 주변을 살피기도 해요.",
         },
     ]
     return "".join(
@@ -560,7 +553,7 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
     moments_html = []
     labels = details.get("scenes")
     if not isinstance(labels, list) or len(labels) != 3 or not all(_story_text(label, 25) for label in labels):
-        labels = ("처음 모습", "중간 모습", "후반 모습")
+        labels = ("첫 장면", "중간쯤", "끝 무렵")
     for moment, label in zip(moments, labels):
         seconds = float(moment["time"])
         stamp = f"{int(seconds) // 60:02d}:{int(seconds) % 60:02d}"
@@ -572,7 +565,7 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
             '<svg class="icon fill"><use href="#i-play"/></svg></span></button>'
         )
     published = _video_date(weekly) if weekly else None
-    updated = f"{published.month}월 {published.day}일 업데이트" if published else ""
+    updated = f"{published.month}월 {published.day}일" if published else ""
     story_label = "최신 영상" if weekly else "농장 소식"
     if archived:
         story_label = _story_text(context.get("collection"), 28) or f"{published.year}년 {published.month}월 {published.day}일에 올린 영상"
@@ -605,10 +598,10 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         video_comparison_hidden="" if comparison else "hidden",
         video_story_label=html.escape(story_label),
         video_highlight=f'data-highlight="{highlight:g}"' if highlight is not None else "hidden",
-        video_highlight_label=html.escape(_story_text(details.get("button"), 40) or "닭들이 움직이는 장면 보기"),
+        video_highlight_label=html.escape(_story_text(details.get("button"), 40) or "가장 바빴던 순간 보기"),
         video_story_origin=story_origin,
-        video_story_title=html.escape(story.get("heading", "닭들이 지내는 모습이에요")),
-        video_story_body=html.escape(story.get("body", "닭들이 어디를 오가는지 영상에서 함께 살펴봐요.")),
+        video_story_title=html.escape(story.get("heading", "농장의 한때")),
+        video_story_body=html.escape(story.get("body", "한 마리만 눈으로 따라가면 어디로 향하는지 더 잘 보여요.")),
         video_story_watch=html.escape(story.get("watch_for", "")),
         video_story_watch_hidden="" if story.get("watch_for") else "hidden",
         video_story_note=html.escape(story.get("note", "")),

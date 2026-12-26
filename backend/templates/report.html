@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="I4COMPANY 농장 이야기. 자연방사 유정란이 온 농장을 영상으로 만나보세요.">
+  <meta name="description" content="아이뽀컴퍼니 자연방사 유정란. 마당을 오가고 횃대에서 쉬는 우리 농장 닭들의 일상을 담았어요.">
   <title>I4COMPANY | 농장 이야기</title>
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=26-farm">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=27-friends">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=23-farm" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=25-friends" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -49,7 +49,7 @@
     <div class="hero-copy">
       <p class="hero-brand"><svg class="icon" aria-hidden="true"><use href="#i-egg"/></svg>난각번호 1번</p>
       <h1 id="hero-title">자연방사 유정란</h1>
-      <p class="hero-description">이 달걀을 낳은 닭들은 어떻게 지낼까요?</p>
+      <p class="hero-description">우리 닭들은 하루를 어떻게 보낼까요?</p>
       <a class="button button-dark" href="#farm">농장 둘러보기 <svg class="icon"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
@@ -57,21 +57,21 @@
   <section class="content-section page-shell" data-section="farm" id="farm" aria-labelledby="farm-title">
     <div class="farm-layout">
       <div class="farm-intro">
-        <span class="eyebrow">키우는 과정</span>
-        <h2 class="page-title" id="farm-title">클로렐라 배양액으로 키운<br>자연방사 1번 유정란</h2>
-        <p class="page-description">사진 속 초록빛이 보이나요? 여기서 기른 클로렐라를 배양액과 함께 닭들에게 먹여요.</p>
-        <dl class="nutrition-facts farm-nutrition" aria-label="영양 특징">
-          <div><dt>칼슘 함량</dt><dd>8% <span>증가</span> <small>(일반 계란 대비)</small></dd></div>
-          <div><dt>콜레스테롤</dt><dd>23% <span>감소</span> <small>(일반 계란 대비)</small></dd></div>
-        </dl>
-        <p class="nutrition-source">수원여자대학교 식품 분석 기준</p>
+        <h2 class="page-title" id="farm-title">닭들이 먹는 클로렐라</h2>
+        <p class="page-description">배양기 안이 온통 초록색이죠? 농장에서 직접 기른 클로렐라예요. 배양액과 함께 닭들에게 먹여요.</p>
+        <p class="farm-comparison">우리 달걀은 일반 계란보다<br>칼슘이 <strong>8%</strong> 많고 콜레스테롤이 <strong>23%</strong> 적어요.</p>
         <div class="farm-links"><a class="farm-video-link" href="#farm-video">농장 영상 보기 <svg class="icon"><use href="#i-arrow"/></svg></a></div>
       </div>
       <figure class="farm-overview">
         <div class="farm-photo farm-process-photo">
           <img src="/assets/chlorella-process-reference-20261114.png" width="1098" height="394" alt="클로렐라를 기르는 배양기" loading="lazy">
         </div>
-        <figcaption>클로렐라 배양기</figcaption>
+        <figcaption>
+          <details class="friend farm-friend">
+            <summary><img src="/assets/farm-friends/inspect.webp" width="360" height="360" alt="" loading="lazy"><span>클로렐라가 뭐예요?</span></summary>
+            <p>물에서 자라는 아주 작은 녹조류예요. 하나하나는 눈으로 보기 힘들지만, 이렇게 모이면 물이 초록빛을 띠어요.</p>
+          </details>
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -98,7 +98,7 @@
           <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-density" aria-controls="video-panel" data-mode="density">움직인 곳</button>
           <button type="button" role="tab" aria-selected="false" tabindex="-1" id="video-tab-pattern" aria-controls="video-panel" data-mode="pattern">움직인 방향</button>
         </div>
-        <div class="video-caption" id="video-caption-block" hidden><h3 id="video-caption-title">농장 모습</h3><p id="video-caption">닭들이 지내는 모습을 담았어요.</p></div>
+        <div class="video-caption" id="video-caption-block" hidden><p id="video-caption"></p></div>
         <p class="video-error" id="video-error" hidden>영상을 불러오지 못했어요. <button type="button" id="retry-video">다시 시도</button></p>
       </div>
       <aside class="video-insight" aria-labelledby="video-insight-title" data-story="$video_story_origin">
@@ -115,19 +115,19 @@
     <div class="video-analysis" $video_analysis_hidden aria-label="영상 속 움직임">
       <div class="analysis-panel" id="video-panel" role="tabpanel" aria-labelledby="video-tab-farm" aria-describedby="analysis-detail">
         <div class="analysis-header">
-          <div class="chart-guide">
-            <h3 id="analysis-title">언제 가장 분주했을까요?</h3>
-            <img src="/assets/farm-friends/guide.webp" alt="" width="320" height="320" loading="lazy">
-          </div>
+          <h3 id="analysis-title">닭들이 가장 바빴던 순간</h3>
           <p class="clip-comparison" id="clip-comparison" $video_comparison_hidden>$video_comparison</p>
-          <p class="analysis-detail" id="analysis-detail">선이 높을수록 닭들이 더 많이 움직인 때예요.</p>
+          <details class="friend chart-friend">
+            <summary><img src="/assets/farm-friends/guide.webp" alt="" width="320" height="320" loading="lazy"><span id="chart-question">이 선은 무슨 뜻이에요?</span></summary>
+            <p id="analysis-detail">닭들이 많이 움직이면 선이 올라가요. 점선은 영상 전체의 평균이에요.</p>
+          </details>
         </div>
         <div class="analysis-visual">
         <div class="zone-grid" id="zone-grid" hidden aria-label="장소별 움직임"></div><div class="zone-legend" id="zone-legend" hidden><span>적게 움직임</span><i></i><span>많이 움직임</span></div>
-        <div class="chart-block" id="chart-block"><div class="chart-topline"><span id="chart-title">시간별 움직임</span><span id="current-time">00:00</span></div><div class="analysis-chart" id="analysis-chart" role="img" aria-label="시간별 움직임 그래프"></div><div class="chart-labels"><span>00:00</span><span id="chart-end">00:20</span></div><p class="chart-average-key">점선은 이 영상의 평균이에요</p></div>
+        <div class="chart-block" id="chart-block"><div class="chart-topline"><span id="chart-title">시간별 움직임</span><span id="current-time">00:00</span></div><div class="analysis-chart" id="analysis-chart" role="img" aria-label="시간별 움직임 그래프"></div><div class="chart-labels"><span>00:00</span><span id="chart-end">00:20</span></div><p class="chart-average-key">평균 움직임</p></div>
         </div>
       </div>
-    <div class="moments"><div class="moments-heading"><h3>장면 골라 보기</h3></div><div class="moment-grid">$video_moments</div></div>
+    <div class="moments"><div class="moments-heading"><h3>다시 보고 싶은 장면</h3></div><div class="moment-grid">$video_moments</div></div>
     </div>
     <details class="video-guide" $video_guide_hidden>
       <summary>닭들은 어떻게 지내나요?</summary>
@@ -148,31 +148,32 @@
   <section class="content-section page-shell" data-section="certifications" id="certifications" aria-labelledby="cert-title">
     <div class="cert-layout">
       <div class="cert-intro">
-        <div>
-          <h2 class="page-title" id="cert-title" tabindex="-1">인증 정보</h2>
-          <p class="page-description">궁금한 마크를 눌러 보세요.<br>어떤 뜻인지 알려 드릴게요.</p>
-        </div>
-        <img src="/assets/farm-friends/wave.webp" width="520" height="520" alt="" loading="lazy">
+        <h2 class="page-title" id="cert-title" tabindex="-1">포장에 찍힌 마크</h2>
+        <details class="friend cert-friend">
+          <summary><img src="/assets/farm-friends/wave.webp" width="520" height="520" alt="" loading="lazy"><span>다 인증 마크예요?</span></summary>
+          <p>세 개는 인증 마크예요. 알록달록한 내포천애는 홍성군 농특산물에 붙는 브랜드예요.</p>
+        </details>
       </div>
       <div class="cert-grid"><button class="cert-card" type="button" data-cert="haccp" data-cert-image="/assets/haccp.png" data-cert-title="HACCP 안전관리 인증"><img src="/assets/haccp.png" width="90" height="90" loading="lazy" alt=""><strong>HACCP</strong><span>안전관리 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="antibiotic" data-cert-image="/assets/muhang.png" data-cert-title="무항생제 인증"><img src="/assets/muhang.png" width="90" height="90" loading="lazy" alt=""><strong>무항생제</strong><span>축산물 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="sixth" data-cert-image="/assets/6indus.png" data-cert-title="6차산업 인증"><img src="/assets/6indus.png" width="90" height="90" loading="lazy" alt=""><strong>6차산업</strong><span>농촌융복합산업 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="naepo" data-cert-image="/assets/naepo.png" data-cert-title="내포천애 인증"><img src="/assets/naepo.png" width="90" height="90" loading="lazy" alt=""><strong>내포천애</strong><span>홍성군 공동브랜드</span><span class="cert-expand" aria-hidden="true">+</span></button></div></div>
   </section>
 
   <section class="content-section page-shell shop-section" data-section="shop" id="shop" aria-labelledby="shop-title">
     <div class="shop-layout">
-      <div class="shop-image"><img src="/assets/farm-friends/egg-trays.webp" width="1254" height="1254" alt="농장 앞에서 갈색 달걀 두 판을 든 닭 캐릭터" loading="lazy"></div>
+      <details class="friend shop-image">
+        <summary><img src="/assets/farm-friends/parcel.webp" width="1024" height="1024" alt="나란히 상자를 든 닭과 병아리" loading="lazy"><span>하루에 두 알씩 먹으면?</span></summary>
+        <p>20구는 열흘, 30구는 보름쯤 먹을 수 있어요.</p>
+      </details>
       <div class="shop-copy">
         <h2 class="page-title" id="shop-title">$shop_title</h2>
-        <p class="page-description">클로렐라를 먹고 자란 닭이 낳은 당일 산란 유정란이에요. 받으신 달걀은 냉장 보관해 주세요.</p>
+        <p class="page-description">그날 낳은 달걀을 담아요. 받으시면 바로 냉장고에 넣어 주세요.</p>
         $shop_options
         <ul class="shop-features" aria-label="상품 특징">
           <li>난각번호 1번</li>
           <li>무항생제</li>
           <li><button class="product-cert" type="button" data-cert="haccp" data-cert-image="/assets/haccp.png" data-cert-title="HACCP 안전관리 인증" aria-label="HACCP 인증 설명 보기"><img src="/assets/haccp.png" width="22" height="22" alt="">HACCP <svg class="icon"><use href="#i-help"/></svg></button></li>
           <li><button class="product-cert" type="button" data-cert="naepo" data-cert-image="/assets/naepo.png" data-cert-title="내포천애" aria-label="내포천애 브랜드 설명 보기"><img src="/assets/naepo.png" width="22" height="22" alt="">내포천애 <svg class="icon"><use href="#i-help"/></svg></button></li>
-          <li class="nutrient-feature"><span>칼슘 <strong>8% 증가</strong></span> <small>(일반 계란 대비)</small></li>
-          <li class="nutrient-feature"><span>콜레스테롤 <strong>23% 감소</strong></span> <small>(일반 계란 대비)</small></li>
         </ul>
-        <p class="nutrition-source">수원여자대학교 식품 분석 기준</p>
+        <p class="shop-comparison">일반 계란보다 칼슘은 <strong>8%</strong> 많고, 콜레스테롤은 <strong>23%</strong> 적어요.</p>
       </div>
     </div>
   </section>

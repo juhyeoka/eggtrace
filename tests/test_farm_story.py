@@ -19,10 +19,11 @@ def clip(early, middle, late):
 
 class FarmStoryTests(unittest.TestCase):
     def test_large_drop_and_rebound_are_described_in_order(self):
-        self.assertIn("중간에 움직임이 줄었다가", measured_change(clip(10, 4, 14)))
+        self.assertIn("잠잠해졌다가 끝날 무렵 다시 분주", measured_change(clip(10, 4, 14)))
 
     def test_start_heavy_clip_has_the_opposite_comparison(self):
-        self.assertIn("처음에 움직임이 많다가", measured_change(clip(25, 18, 16)))
+        self.assertIn("끝날 무렵엔 한결 잠잠", measured_change(clip(25, 18, 16)))
+        self.assertIn("끝날 무렵에 닭들이 더 많이", measured_change(clip(16, 18, 25)))
 
     def test_small_or_missing_differences_are_not_added_to_the_story(self):
         self.assertEqual(measured_change(clip(4, 3.9, 3.6)), "")

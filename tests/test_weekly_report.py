@@ -226,9 +226,20 @@ class WeeklyReportTests(unittest.TestCase):
         for shortcut in ('header-shop', 'floating-shop'):
             self.assertIn(f'class="{shortcut}" href="#shop"', page)
         self.assertNotIn('충남 홍성산', page)
-        self.assertIn('/assets/farm-friends/egg-trays.webp', page)
+        self.assertIn('/assets/farm-friends/parcel.webp', page)
+        self.assertNotIn('egg-trays.webp', page)
         self.assertNotIn('i4ran-store-eggs-', page)
         self.assertNotIn('온라인 판매 준비 중', page)
+
+    def test_mascots_offer_context_without_order_or_attribution_notes(self):
+        page = report_page.render_report('EGG-0001', {})
+        for name in ('farm-friend', 'chart-friend', 'cert-friend', 'shop-image'):
+            self.assertIn(f'<details class="friend {name}">', page)
+        for note in ('무료배송', '배송일', '수원여자대학교', '식품 분석 기준', '(일반 계란 대비)'):
+            self.assertNotIn(note, page)
+        self.assertIn('일반 계란보다', page)
+        self.assertIn('칼슘은 <strong>8%</strong> 많고', page)
+        self.assertIn('콜레스테롤은 <strong>23%</strong> 적어요', page)
 
     def test_complete_portrait_release_replaces_all_initial_urls_and_moments(self):
         data = report_page.build_report_data('EGG-0001')
@@ -238,7 +249,7 @@ class WeeklyReportTests(unittest.TestCase):
         self.assertIn(self.manifest['videos']['farm'], page)
         self.assertIn(self.manifest['posters']['farm'], page)
         self.assertIn('data-seek="1.75"', page)
-        self.assertIn('11월 16일 업데이트', page)
+        self.assertIn('11월 16일', page)
         self.assertNotIn('jcr-farm-web-20261105.mp4', page)
         self.assertNotIn('data-seek="17"', page)
 
@@ -368,14 +379,14 @@ class WeeklyReportTests(unittest.TestCase):
         page = report_page.render_report('EGG-0001', {})
         self.assertIn('data-story="generated"', page)
         self.assertIn('화면 &lt;가운데&gt;를 살펴봐요.', page)
-        self.assertIn('인공지능이 영상의 장면을 살펴보고 쓴 글이에요.', page)
+        self.assertNotIn('인공지능이 영상의 장면을 살펴보고 쓴 글이에요.', page)
 
         for candidate in (None, {**story, 'watch_for': None}, {**story, 'body': '닭' * 361}):
             self.manifest['story'] = candidate
             self.write_manifest()
             page = report_page.render_report('EGG-0001', {})
             self.assertIn('data-story="fallback"', page)
-            self.assertIn('닭들이 지내는 모습이에요', page)
+            self.assertIn('농장의 한때', page)
             self.assertIn(self.manifest['videos']['farm'], page)
             self.assertNotIn(story['heading'], page)
 
@@ -386,7 +397,7 @@ class WeeklyReportTests(unittest.TestCase):
         page = report_page.render_report('EGG-0001', {})
         self.assertIn('data-story="measured"', page)
         self.assertIn(f'id="video-insight-description">{movement}', page)
-        self.assertIn('영상의 앞, 가운데, 뒤를 나눠 닭들의 움직임을 비교했어요.', page)
+        self.assertNotIn('영상의 앞, 가운데, 뒤를 나눠 닭들의 움직임을 비교했어요.', page)
 
 
 if __name__ == '__main__':
