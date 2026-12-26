@@ -20,6 +20,7 @@ import argparse, hashlib, json, subprocess
 from pathlib import Path
 p=argparse.ArgumentParser()
 for name in ['input','week','output-root','manifest']:p.add_argument('--'+name,required=True)
+p.add_argument('--max-duration',type=float,default=30)
 p.add_argument('--json',action='store_true')
 a=p.parse_args()
 repo=Path.cwd()
@@ -36,7 +37,7 @@ for url in [prefix+'analysis.json',*videos.values(),*posters.values(),*[m['url']
     (root/url.split('/')[-1]).write_bytes(b'generated media')
 # A private/debug artifact must never be staged just because it is in the new bundle.
 (root/'private-debug.txt').write_text('not public')
-data={'schemaVersion':1,'version':version,'week':a.week,'sourceSha256':sha,
+data={'schemaVersion':1,'version':version,'week':a.week,'sourceSha256':sha,'duration':a.max_duration,
       'analysisUrl':prefix+'analysis.json','videos':videos,'posters':posters,'moments':moments}
 if (repo/'.unsafe_manifest').exists():data['videos']['farm']=prefix+'../../private.mp4'
 cached=dict(data)
@@ -104,6 +105,12 @@ class WatcherGitTest(unittest.TestCase):
         self.watcher.run_once()
         self.now+=31
         return self.watcher.run_once()
+
+    def test_automatic_publish_limits_the_prepared_clip_to_fifteen_seconds(self):
+        self.source()
+        self.assertEqual(self.settle()['action'],'published')
+        active=json.loads((self.repo/MANIFEST).read_bytes())
+        self.assertEqual(active['duration'],15)
 
     def test_stable_copy_two_checks_and_changed_file_waits_again(self):
         source=self.source()

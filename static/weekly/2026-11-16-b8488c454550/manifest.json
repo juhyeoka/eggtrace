@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-11-16-b8488c454550",
+  "week": "2026-11-16",
+  "createdAt": "2026-11-16T01:50:41+00:00",
+  "sourceSha256": "01a0c825d256938a0386ac58fb0e26c37c19ff7f0e00ec1c997fcf6fbda043e9",
+  "duration": 15.0,
+  "width": 540,
+  "height": 960,
+  "aspectRatio": "540 / 960",
+  "analysisUrl": "/weekly/2026-11-16-b8488c454550/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-11-16-b8488c454550/farm.mp4",
+    "activity": "/weekly/2026-11-16-b8488c454550/activity.mp4",
+    "density": "/weekly/2026-11-16-b8488c454550/density.mp4",
+    "pattern": "/weekly/2026-11-16-b8488c454550/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-11-16-b8488c454550/farm.webp",
+    "activity": "/weekly/2026-11-16-b8488c454550/activity.webp",
+    "density": "/weekly/2026-11-16-b8488c454550/density.webp",
+    "pattern": "/weekly/2026-11-16-b8488c454550/pattern.webp"
+  },
+  "posterTime": 9.0,
+  "moments": [
+    {
+      "time": 1.5,
+      "url": "/weekly/2026-11-16-b8488c454550/moment-1.webp"
+    },
+    {
+      "time": 7.5,
+      "url": "/weekly/2026-11-16-b8488c454550/moment-2.webp"
+    },
+    {
+      "time": 12.708,
+      "url": "/weekly/2026-11-16-b8488c454550/moment-3.webp"
+    }
+  ],
+  "observation": "흰 닭이 갈색 닭들 사이로 들어올 때 움직임이 커져요. 잠시 잦아들었다가 흰 닭이 발판 끝으로 갈 때 다시 늘어요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 30.0,
+    "start": 10,
+    "end": 25.0,
+    "strategy": "reviewed-window",
+    "framing": "source",
+    "cropY": 0.68,
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 540,
+      "height": 960,
+      "sourceWidth": 540,
+      "sourceHeight": 960
+    },
+    "outputAspectRatio": "9:16",
+    "parentVersion": "2026-11-16-91ba7ed90760",
+    "parentSha256": "65191ad38b951804fadf9392c1033e739493dc8823cfbd491610cee96cd8f03d"
+  }
+}

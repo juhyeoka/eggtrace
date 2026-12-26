@@ -80,13 +80,37 @@ class WeeklyReportTests(unittest.TestCase):
         self.context_path.write_text(json.dumps({"archive_titles": {one: "마당 <왼쪽>"}}))
         page = report_page.render_report("EGG-0001", {})
         self.assertEqual(page.count('data-posted="2026-11-09"'), 2)
-        self.assertIn('data-posted="2026-11-16" data-current hidden', page)
+        self.assertNotIn('data-posted="2026-11-16"', page)
         self.assertLess(page.index(two), page.index(one))
         self.assertIn("마당 &lt;왼쪽&gt;", page)
         self.assertIn("0:23", page)
         self.assertNotIn(other, page)
         self.assertNotIn(one, report_page.render_report("EGG-OTHER", {}))
         self.assertIn(f'<source src="{self.url}/farm.mp4"', page)
+
+    def test_outdoor_shelf_keeps_dates_and_old_links_only_for_published_clips(self):
+        first, second, later, missing = [f"2026-11-09-{n:012x}" for n in range(4)]
+        for day, version in enumerate([first, second, later, missing], 9):
+            self.archived(version, "abcd"[day-9], f"2026-11-{day:02d}T09:00:00Z")
+        self.manifest["archive"] = [later, second, first]
+        self.write_manifest()
+        self.context_path.write_text(json.dumps({
+            "archive_first": [missing, first, second],
+            "previous_versions": {"old": first, "invalid": missing},
+            "by_source": {"b"*64: {"collection": "마당 <오른쪽>"}},
+        }))
+        page = report_page.render_report("EGG-0001", {})
+        self.assertLess(page.index(first), page.index(second))
+        self.assertLess(page.index(second), page.index(later))
+        self.assertIn('2026년 11월 9일', page)
+        self.assertIn('마당 &lt;오른쪽&gt;', page)
+        self.assertNotIn('2026년 11월 10일', page)
+        self.assertNotIn('구매일', page)
+        self.assertNotIn('id="archive-more"', page)
+        self.assertIn('id="archive-next"', page)
+        self.assertNotIn(missing, page)
+        self.assertEqual(report_page.render_report("EGG-0001", {}, video="invalid"), page)
+        self.assertIn(f'<source src="/weekly/{first}/farm.mp4"', report_page.render_report("EGG-0001", {}, video="old"))
 
     def test_archive_skips_duplicate_sources_bad_paths_and_other_products(self):
         versions = [f"2026-11-09-{i:012x}" for i in range(10)]
@@ -106,7 +130,7 @@ class WeeklyReportTests(unittest.TestCase):
             path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
         page = report_page.render_report("EGG-0001", {})
         self.assertIn(versions[0], page)
-        self.assertEqual(page.count("data-posted="), 2)
+        self.assertEqual(page.count("data-posted="), 1)
         for version in versions[1:]:
             self.assertNotIn(version, page)
         (self.weekly / versions[0] / "manifest.json").write_text("{")
@@ -200,7 +224,10 @@ class WeeklyReportTests(unittest.TestCase):
             self.assertIn(f'<span class="shop-option-count">{quantity}구</span>', page)
             self.assertIn(f'<strong class="shop-option-price">{price:,}원</strong>', page)
         for shortcut in ('header-shop', 'floating-shop'):
-            self.assertIn(f'class="{shortcut}" href="{base}13947726782"', page)
+            self.assertIn(f'class="{shortcut}" href="#shop"', page)
+        self.assertNotIn('충남 홍성산', page)
+        self.assertIn('/assets/farm-friends/egg-trays.webp', page)
+        self.assertNotIn('i4ran-store-eggs-', page)
         self.assertNotIn('온라인 판매 준비 중', page)
 
     def test_complete_portrait_release_replaces_all_initial_urls_and_moments(self):

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-11-16-b1a5e937c463",
+  "week": "2026-11-16",
+  "createdAt": "2026-11-15T15:12:33+00:00",
+  "sourceSha256": "49cd026344cc0306877b26d5938d08722b5090fad98c801ef394c95596769373",
+  "duration": 15.0,
+  "width": 540,
+  "height": 960,
+  "aspectRatio": "540 / 960",
+  "analysisUrl": "/weekly/2026-11-16-b1a5e937c463/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-11-16-b1a5e937c463/farm.mp4",
+    "activity": "/weekly/2026-11-16-b1a5e937c463/activity.mp4",
+    "density": "/weekly/2026-11-16-b1a5e937c463/density.mp4",
+    "pattern": "/weekly/2026-11-16-b1a5e937c463/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-11-16-b1a5e937c463/farm.webp",
+    "activity": "/weekly/2026-11-16-b1a5e937c463/activity.webp",
+    "density": "/weekly/2026-11-16-b1a5e937c463/density.webp",
+    "pattern": "/weekly/2026-11-16-b1a5e937c463/pattern.webp"
+  },
+  "posterTime": 5.5,
+  "moments": [
+    {
+      "time": 1.5,
+      "url": "/weekly/2026-11-16-b1a5e937c463/moment-1.webp"
+    },
+    {
+      "time": 7.5,
+      "url": "/weekly/2026-11-16-b1a5e937c463/moment-2.webp"
+    },
+    {
+      "time": 12.708,
+      "url": "/weekly/2026-11-16-b1a5e937c463/moment-3.webp"
+    }
+  ],
+  "observation": "모이통 옆의 닭들은 한동안 자리를 지켜요. 끝 무렵, 통로에 있던 닭들이 자리를 옮길 때 움직임이 가장 커요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 22.567,
+    "start": 3.5,
+    "end": 18.5,
+    "strategy": "reviewed-window",
+    "framing": "source",
+    "cropY": 0.68,
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 1920,
+      "sourceWidth": 1080,
+      "sourceHeight": 1920
+    },
+    "outputAspectRatio": "9:16"
+  }
+}

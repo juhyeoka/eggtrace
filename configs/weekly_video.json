@@ -1,47 +1,42 @@
 {
   "schemaVersion": 1,
-  "version": "2026-11-30-92f24cc06193",
-  "archive": [
-    "2026-11-16-91ba7ed90760",
-    "2026-11-16-90363eaa981e",
-    "2026-11-02-652bf6631b2a"
-  ],
+  "version": "2026-11-30-e9df18be3d7d",
   "week": "2026-11-30",
   "createdAt": "2026-12-02T13:38:27+00:00",
   "sourceSha256": "fc3ddba6fa998c885fa52a63809832a1e695d493a506383298f7411be225b241",
-  "duration": 30.0,
+  "duration": 15.0,
   "width": 960,
   "height": 540,
   "aspectRatio": "960 / 540",
-  "analysisUrl": "/weekly/2026-11-30-92f24cc06193/analysis.json",
+  "analysisUrl": "/weekly/2026-11-30-e9df18be3d7d/analysis.json",
   "videos": {
-    "farm": "/weekly/2026-11-30-92f24cc06193/farm.mp4",
-    "activity": "/weekly/2026-11-30-92f24cc06193/activity.mp4",
-    "density": "/weekly/2026-11-30-92f24cc06193/density.mp4",
-    "pattern": "/weekly/2026-11-30-92f24cc06193/pattern.mp4"
+    "farm": "/weekly/2026-11-30-e9df18be3d7d/farm.mp4",
+    "activity": "/weekly/2026-11-30-e9df18be3d7d/activity.mp4",
+    "density": "/weekly/2026-11-30-e9df18be3d7d/density.mp4",
+    "pattern": "/weekly/2026-11-30-e9df18be3d7d/pattern.mp4"
   },
   "posters": {
-    "farm": "/weekly/2026-11-30-92f24cc06193/farm.webp",
-    "activity": "/weekly/2026-11-30-92f24cc06193/activity.webp",
-    "density": "/weekly/2026-11-30-92f24cc06193/density.webp",
-    "pattern": "/weekly/2026-11-30-92f24cc06193/pattern.webp"
+    "farm": "/weekly/2026-11-30-e9df18be3d7d/farm.webp",
+    "activity": "/weekly/2026-11-30-e9df18be3d7d/activity.webp",
+    "density": "/weekly/2026-11-30-e9df18be3d7d/density.webp",
+    "pattern": "/weekly/2026-11-30-e9df18be3d7d/pattern.webp"
   },
-  "posterTime": 21.0,
+  "posterTime": 4.5,
   "moments": [
     {
-      "time": 3.0,
-      "url": "/weekly/2026-11-30-92f24cc06193/moment-1.webp"
+      "time": 1.5,
+      "url": "/weekly/2026-11-30-e9df18be3d7d/moment-1.webp"
     },
     {
-      "time": 15.0,
-      "url": "/weekly/2026-11-30-92f24cc06193/moment-2.webp"
+      "time": 7.5,
+      "url": "/weekly/2026-11-30-e9df18be3d7d/moment-2.webp"
     },
     {
-      "time": 25.458,
-      "url": "/weekly/2026-11-30-92f24cc06193/moment-3.webp"
+      "time": 12.708,
+      "url": "/weekly/2026-11-30-e9df18be3d7d/moment-3.webp"
     }
   ],
-  "observation": "닭으로 인식된 부분을 살펴보니 가운데 쪽에서 움직임이 많이 잡혔어요.",
+  "observation": "처음엔 발판 위 닭들이 거의 제자리에 있어요. 중간쯤 흰 닭이 앞으로 걸어오고 주변 닭들도 움직일 때 선이 높이 올라가요.",
   "detection": {
     "enabled": true,
     "model": "yolo11m-seg",
@@ -52,24 +47,34 @@
     "confidence": 0.4,
     "imageSize": 960,
     "missedDetectionsExcluded": true,
-    "normalization": "valid-current-detected-mask-pixels",
-    "device": "mps"
+    "normalization": "valid-current-detected-mask-pixels"
   },
   "editing": {
-    "sourceDuration": 65.933,
-    "start": 35.0,
-    "end": 65.0,
-    "strategy": "detected-chicken-movement-window",
+    "sourceDuration": 30.0,
+    "start": 15,
+    "end": 30.0,
+    "strategy": "reviewed-window",
     "framing": "source",
     "cropY": 0.68,
     "crop": {
       "x": 0,
       "y": 0,
-      "width": 1920,
-      "height": 1080,
-      "sourceWidth": 1920,
-      "sourceHeight": 1080
+      "width": 960,
+      "height": 540,
+      "sourceWidth": 960,
+      "sourceHeight": 540
     },
-    "outputAspectRatio": "16:9"
-  }
+    "outputAspectRatio": "16:9",
+    "parentVersion": "2026-11-30-92f24cc06193",
+    "parentSha256": "b18a1797baf5e3d2a9dd5dba244700d94ea621866e1326796b81f1a999481686"
+  },
+  "archive": [
+    "2026-11-16-b8488c454550",
+    "2026-11-16-b1a5e937c463",
+    "2026-11-02-104658310a55",
+    "2026-12-21-ba0bf35bcd41",
+    "2026-11-02-bf7dfd072477",
+    "2026-12-21-75a1735c0f14",
+    "2026-12-21-fef482d9693a"
+  ]
 }

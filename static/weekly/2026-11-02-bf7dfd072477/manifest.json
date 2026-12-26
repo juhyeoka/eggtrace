@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-11-02-bf7dfd072477",
+  "week": "2026-11-02",
+  "createdAt": "2026-11-05T15:48:23+09:00",
+  "sourceSha256": "2bfb3925820905b578ec3819222e8f27a8964384d98380b4e8312843345a6046",
+  "duration": 9.958,
+  "width": 960,
+  "height": 540,
+  "aspectRatio": "960 / 540",
+  "analysisUrl": "/weekly/2026-11-02-bf7dfd072477/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-11-02-bf7dfd072477/farm.mp4",
+    "activity": "/weekly/2026-11-02-bf7dfd072477/activity.mp4",
+    "density": "/weekly/2026-11-02-bf7dfd072477/density.mp4",
+    "pattern": "/weekly/2026-11-02-bf7dfd072477/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-11-02-bf7dfd072477/farm.webp",
+    "activity": "/weekly/2026-11-02-bf7dfd072477/activity.webp",
+    "density": "/weekly/2026-11-02-bf7dfd072477/density.webp",
+    "pattern": "/weekly/2026-11-02-bf7dfd072477/pattern.webp"
+  },
+  "posterTime": 5.5,
+  "moments": [
+    {
+      "time": 1.0,
+      "url": "/weekly/2026-11-02-bf7dfd072477/moment-1.webp"
+    },
+    {
+      "time": 4.958,
+      "url": "/weekly/2026-11-02-bf7dfd072477/moment-2.webp"
+    },
+    {
+      "time": 8.417,
+      "url": "/weekly/2026-11-02-bf7dfd072477/moment-3.webp"
+    }
+  ],
+  "observation": "처음엔 오른쪽에서 여러 마리가 한꺼번에 움직여요. 나중에 왼쪽 닭 한 마리가 눈에 띄지만, 마당 전체로 보면 처음보다 움직임이 적어요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 19.958,
+    "start": 10,
+    "end": 19.958,
+    "strategy": "reviewed-window",
+    "framing": "source",
+    "cropY": 0.68,
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 960,
+      "height": 540,
+      "sourceWidth": 960,
+      "sourceHeight": 540
+    },
+    "outputAspectRatio": "16:9",
+    "parentVersion": "2026-11-02-652bf6631b2a",
+    "parentSha256": "b94ce46d6d6c36a9d8f9be12c9bb016f2e6f61d88d4a00331a35f9c6eb419e08"
+  }
+}

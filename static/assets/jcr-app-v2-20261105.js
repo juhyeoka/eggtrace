@@ -14,7 +14,7 @@
   const tabs = [...document.querySelectorAll('[data-mode]')];
   const navLinks = [...document.querySelectorAll('.site-header nav a')];
   const modes = {
-    farm: { title:'농장 모습', analysis:'언제 가장 분주했을까요?', detail:'선이 높을수록 영상에 잡힌 닭들의 움직임이 많았어요.' },
+    farm: { title:'농장 모습', analysis:'언제 가장 분주했을까요?', detail:'선이 높을수록 닭들이 많이 움직인 때예요.' },
     activity: { title:'움직임', caption:'움직이는 모습을 찾아봐요', description:'움직임이 보이는 부분에 초록색을 칠했어요.', analysis:'닭들이 얼마나 움직였을까요?', detail:'선이 높게 올라간 때를 영상에서 찾아봐요.' },
     density: { title:'움직인 곳', caption:'어디에서 많이 움직였을까요?', description:'움직임이 많은 곳은 노랗거나 빨갛게 보여요.', analysis:'이 장면에서 많이 움직인 곳', detail:'화면을 아홉 칸으로 나눴어요. 색이 진한 칸에서 움직임이 더 많이 보였어요.' },
     pattern: { title:'움직인 방향', caption:'닭들이 어디로 갔을까요?', description:'화살표를 따라 닭들이 어느 쪽으로 움직였는지 볼 수 있어요.', analysis:'움직임이 달라지는 모습', detail:'선을 보면 움직임이 늘거나 줄어든 때를 알 수 있어요.' }
@@ -97,66 +97,57 @@
   });
   $('reopen-notice').addEventListener('click', showNotice);
 
-  // Dates are Korean calendar days. The purchase date stays in the browser.
+  // Leave touch, trackpad and keyboard scrolling to the browser.
   const archive = $('past-videos');
   if (!archive.hidden) {
-    const entries = [...$('archive-list').children];
-    const past = entries.filter(item => !item.hasAttribute('data-current'));
-    const picker = $('archive-date');
-    const reset = $('archive-reset');
-    const more = $('archive-more');
-    const batch = 3;
-    const selected = past.findIndex(item => item.querySelector('[aria-current]'));
-    let limit = Math.max(batch, Math.ceil((selected + 1) / batch) * batch);
-    const showArchive = () => {
-      const date = picker.value;
-      const match = date && picker.validity.valid && entries.find(item => item.dataset.posted <= date);
-      const day = match && match.dataset.posted;
-      const visible = date ? entries.filter(item => item.dataset.posted === day) : past.slice(0, limit);
-      entries.forEach(item => { item.hidden = !visible.includes(item); });
-      more.hidden = !!date || limit >= past.length;
-      reset.hidden = !date;
-      text('archive-date-label', date ? date.replaceAll('-', '. ') : '구매일로 찾기');
-      let message = '달걀을 산 날짜를 고르면 그 무렵 영상이 나와요.';
-      if (date > picker.max) message = '오늘까지의 날짜를 골라 주세요.';
-      else if (date && !match) message = '첫 영상은 ' + past[past.length - 1].querySelector('time').textContent + '에 올렸어요.';
-      else if (date) message = day === date ? '이날 올린 영상이에요.' : '그날 기준으로 가장 최근에 올린 영상이에요.';
-      text('archive-message', message);
+    const list = $('archive-list');
+    const prev = $('archive-prev');
+    const next = $('archive-next');
+    const controls = archive.querySelector('.archive-controls');
+    const updateArrows = () => {
+      const limit = list.scrollWidth - list.clientWidth;
+      controls.hidden = limit < 2;
+      prev.disabled = list.scrollLeft <= 1;
+      next.disabled = list.scrollLeft >= limit - 1;
     };
-    picker.parentElement.hidden = false;
-    picker.addEventListener('click', event => {
-      if (event.detail === 0) return;
-      try { picker.showPicker?.(); } catch { /* Native date entry is still available. */ }
-    });
-    picker.addEventListener('change', showArchive);
-    reset.addEventListener('click', () => {
-      picker.value = '';
-      showArchive();
-      picker.focus({preventScroll:true});
-    });
-    more.addEventListener('click', () => {
-      const next = past[limit];
-      limit += batch;
-      showArchive();
-      next.querySelector('a').focus();
-    });
-    showArchive();
-
-    window.addEventListener('pageshow', showArchive);
+    function move(direction) {
+      const left = list.firstElementChild.getBoundingClientRect().left + list.scrollLeft;
+      const steps = Array.from(list.children, item => item.getBoundingClientRect().left - left);
+      const delta = direction > 0 ? steps.find(x => x > 2) : steps.reverse().find(x => x < -2);
+      list.scrollBy({left: delta ?? direction * list.clientWidth});
+    }
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    list.addEventListener('scroll', updateArrows, {passive:true});
+    if ('ResizeObserver' in window) new ResizeObserver(updateArrows).observe(list);
+    else window.addEventListener('resize', updateArrows);
+    const selected = list.querySelector('[aria-current]');
+    if (selected) {
+      // Keep the last choice visible without moving the page away from the player.
+      list.scrollTo({left: selected.getBoundingClientRect().left - list.firstElementChild.getBoundingClientRect().left, behavior:'instant'});
+    }
+    updateArrows();
   }
 
-  // All sections stay in document order; header links are optional shortcuts.
+  // The archive and player share a long section. Jumping inside it may not cross
+  // an intersection threshold, so track the section just below the sticky header.
+  let currentSection;
+  function updateNavigation() {
+    const line = Math.max(125, Math.min(innerHeight * .3, 270));
+    const active = sections.find(section => section.getBoundingClientRect().bottom > line);
+    if (currentSection === active) return;
+    currentSection = active;
+    navLinks.forEach(link => {
+      if (active && link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', updateNavigation, {passive:true});
+  window.addEventListener('resize', updateNavigation);
+  window.addEventListener('pageshow', updateNavigation);
+  updateNavigation();
+
   if ('IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach(link => {
-          if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin:'-18% 0px -55% 0px' });
-    sections.forEach(section => sectionObserver.observe(section));
     const floatingShop = document.querySelector('.floating-shop');
     const visibleControls = new Set();
     const shopObserver = new IntersectionObserver(entries => {
@@ -166,11 +157,19 @@
       });
       floatingShop.hidden = visibleControls.size > 0;
     });
-    document.querySelectorAll('.shop-options, .video-archive, .video-layout').forEach(el => shopObserver.observe(el));
+    document.querySelectorAll('.hero, .shop-options, .video-archive, .video-layout, .video-analysis').forEach(el => shopObserver.observe(el));
+    // Keep the graph running while it is visible. A direct link may still be
+    // scrolling to the player when the observer first reports its position.
+    const visiblePlayback = new Set();
     const playbackObserver = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting) video.pause();
-    }, { threshold:0 });
-    playbackObserver.observe($('farm-video'));
+      const wasVisible = visiblePlayback.size > 0;
+      for (const entry of entries) {
+        if (entry.isIntersecting) visiblePlayback.add(entry.target);
+        else visiblePlayback.delete(entry.target);
+      }
+      if (wasVisible && visiblePlayback.size === 0) video.pause();
+    });
+    document.querySelectorAll('.video-layout, .video-analysis').forEach(el => playbackObserver.observe(el));
   }
 
   const syncPlay = () => { playButton.hidden = !video.paused && !video.ended; };
@@ -349,7 +348,7 @@
   }
 
   // A direct link to an archived clip opens the same player and its own report.
-  if (location.hash === '#farm-video' && new URLSearchParams(location.search).get('video') === media.version) {
+  if (location.hash === '#farm-video' && !$('farm-video').querySelector('.latest-link').hidden) {
     attemptPlay();
   }
 

@@ -263,7 +263,9 @@ def _shop_options(name: str, variants: list[dict], purchase_url: str) -> str:
         )
     return (
         f'<ul class="shop-options" aria-label="구성별 구매">{"".join(items)}</ul>'
-        '<p class="shop-order-info">전 상품 무료배송. 최종 가격과 배송 일정은 스마트스토어에서 확인해 주세요.</p>'
+        '<div class="shop-shipping"><img src="/assets/farm-friends/delivery.webp" width="260" height="242" alt="" loading="lazy">'
+        '<div><strong>몇 구를 골라도 무료배송이에요.</strong>'
+        '<p class="shop-order-info">가격과 배송일은 주문 전에 스마트스토어에서 확인해 주세요.</p></div></div>'
     )
 
 
@@ -394,7 +396,7 @@ def _video_date(weekly: dict) -> datetime | None:
 
 
 def _archived_video(version: str, code: str) -> dict | None:
-    """Only the original clip and poster are used in the independent archive player."""
+    """Require the clip and poster for the shelf. Check the full bundle on selection."""
     try:
         if version == LEGACY_VERSION:
             # First public web edition, before versioned weekly media.
@@ -447,18 +449,16 @@ def _archive_entries(weekly: dict | None, code: str) -> list[tuple[datetime, dic
             continue
         seen.add(clip.get("sourceSha256"))
         clips.append((date, clip))
-    if not clips:
-        return []
-    # Purchases since the latest upload should find that video, too.
-    if date := _video_date(weekly):
-        clips.append((date, weekly))
     return sorted(clips, key=lambda row: row[0], reverse=True)
 
 
-def _archive_items(clips: list, latest: dict | None, selected: dict | None, settings: dict) -> str:
+def _archive_items(clips: list, selected: dict | None, settings: dict) -> str:
     items = []
     titles = settings.get("archive_titles")
-    for date, clip in clips:
+    # Pin selected scenes without changing original publication dates or the weekly queue.
+    first = settings.get("archive_first")
+    order = {v: i for i, v in enumerate(first) if isinstance(v, str)} if isinstance(first, list) else {}
+    for date, clip in sorted(clips, key=lambda row: order.get(row[1]["version"], math.inf)):
         version = clip["version"]
         context = _video_context(clip, settings)
         _, story = _video_story(clip, context)
@@ -468,19 +468,21 @@ def _archive_items(clips: list, latest: dict | None, selected: dict | None, sett
         if not preview and story.get("body"):
             preview = re.split(r"(?<=[.!?])\s+", story["body"])[0]
         preview_html = f'<span class="archive-preview">{html.escape(preview)}</span>' if preview else ""
-        current = ' data-current hidden' if clip is latest else ''
+        label = _story_text(context.get("collection"), 28)
+        caption = (html.escape(label) if label else
+                   f'<time datetime="{date.date().isoformat()}">{date.year}년 {date.month}월 {date.day}일</time>')
         marker = ' aria-current="true"' if clip is selected else ''
         href = f'?video={version}#farm-video'
         seconds = int(clip["duration"] + 0.5)
         items.append(
-            f'<li data-posted="{date.date().isoformat()}"{current}>'
+            f'<li data-posted="{date.date().isoformat()}">'
             f'<a class="archive-clip" href="{html.escape(href, quote=True)}"{marker}>'
             '<span class="archive-still">'
             f'<img loading="lazy" src="{html.escape(clip["posters"]["farm"], quote=True)}" alt="">'
             f'<span class="archive-length"><svg class="icon fill" aria-hidden="true"><use href="#i-play"/></svg>'
             f'{seconds // 60}:{seconds % 60:02d}</span></span>'
             '<span class="archive-info">'
-            f'<time datetime="{date.date().isoformat()}">{date.year}년 {date.month}월 {date.day}일</time>'
+            f'<span class="archive-label">{caption}</span>'
             f'<strong>{html.escape(title)}</strong>{preview_html}</span></a></li>'
         )
     return "".join(items)
@@ -522,6 +524,9 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
     latest = payload["weeklyVideo"]
     video_settings = _read_video_context()
     clips = _archive_entries(latest, code)
+    aliases = video_settings.get("previous_versions")
+    if isinstance(aliases, dict):
+        video = aliases.get(video, video)
     # Never use a URL parameter as a file path. Only published, deduplicated clips can be selected.
     weekly = next((clip for _, clip in clips if clip["version"] == video), latest)
     archived = weekly is not latest
@@ -536,7 +541,7 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         }
     context = _video_context(weekly, video_settings)
     story_origin, story = _video_story(weekly, context)
-    archive_items = _archive_items(clips, latest, weekly, video_settings)
+    archive_items = _archive_items(clips, weekly, video_settings)
     details = context["story"] if story_origin == "reviewed" else {}
     highlight = _number(details.get("start"))
     if not weekly or highlight is None or not 0 <= highlight < weekly["duration"]:
@@ -545,7 +550,6 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         weekly.pop("story", None)
         weekly.pop("archive", None)
     safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
-    today = datetime.now(KST).date()
     duration = weekly["duration"] if weekly else 19.958
     moments = weekly.get("moments", []) if weekly else [
         {"time": time, "url": f"/assets/jcr-moment-{index}-v2.webp"}
@@ -571,7 +575,7 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
     updated = f"{published.month}월 {published.day}일 업데이트" if published else ""
     story_label = "최신 영상" if weekly else "농장 소식"
     if archived:
-        story_label = f"{published.year}년 {published.month}월 {published.day}일에 올린 영상"
+        story_label = _story_text(context.get("collection"), 28) or f"{published.year}년 {published.month}월 {published.day}일에 올린 영상"
         updated = ""
     guide = _video_guidance(context) if context.get("indoor_notice") or story_origin == "fallback" else ""
     comparison = _story_text(details.get("comparison"), 140)
@@ -584,7 +588,8 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         report_json=safe_json,
         shop_title=html.escape(payload["productName"]),
         shop_options=_shop_options(payload["productName"], payload["productVariants"], payload["purchaseUrl"]),
-        purchase_target=_purchase_target(payload["purchaseUrl"]),
+        purchase_target=('href="#shop" aria-label="달걀 수량과 가격 보기"' if payload["productVariants"]
+                         else _purchase_target(payload["purchaseUrl"])),
         purchase_label="구매하기" if payload["purchaseUrl"] else "상품 보기",
         video_url=html.escape(payload["videoUrl"], quote=True),
         video_poster_url=html.escape(payload["posterUrl"], quote=True),
@@ -592,14 +597,13 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         video_aspect="16 / 9",
         archive_items=archive_items,
         archive_hidden="" if archive_items else "hidden",
-        archive_today=today.isoformat(),
         latest_hidden="" if archived else "hidden",
         video_analysis_hidden="" if has_analysis else "hidden",
         video_guidance=guide,
         video_guide_hidden="" if guide else "hidden",
         video_comparison=html.escape(comparison),
         video_comparison_hidden="" if comparison else "hidden",
-        video_story_label=story_label,
+        video_story_label=html.escape(story_label),
         video_highlight=f'data-highlight="{highlight:g}"' if highlight is not None else "hidden",
         video_highlight_label=html.escape(_story_text(details.get("button"), 40) or "닭들이 움직이는 장면 보기"),
         video_story_origin=story_origin,

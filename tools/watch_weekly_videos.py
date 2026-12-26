@@ -291,6 +291,7 @@ class Watcher:
         command = [
             self.python, str(self.repo / "tools/prepare_weekly_video.py"),
             "--input", str(source), "--week", week,
+            "--max-duration", "15",
             "--output-root", str(self.repo / "static/weekly"),
             "--manifest", str(candidate), "--json",
         ]

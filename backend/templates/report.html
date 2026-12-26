@@ -8,12 +8,11 @@
   <title>I4COMPANY | 농장 이야기</title>
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
-  <link rel="preload" as="image" href="/assets/egg-hero-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=25-stories">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=26-farm">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
-  <script src="/assets/jcr-app-v2-20261105.js?v=22-stories" defer></script>
+  <script src="/assets/jcr-app-v2-20261105.js?v=23-farm" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -27,7 +26,7 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4 20 12 8 20Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/></symbol>
+  <symbol id="i-egg" viewBox="0 0 24 24"><path d="M4 14C4 9 8 2 12 2s8 7 8 12a8 8 0 0 1-16 0Z"/><path d="M10.5 10.5 12 9v7"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6m7 6V8m7 12V3"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m8 11 3 3 5-5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -43,11 +42,14 @@
 
 <main id="app-main">
   <section class="content-section hero" data-section="home" id="home" aria-labelledby="hero-title">
-    <div class="hero-media"><img src="/assets/egg-hero-20261111.webp" width="1813" height="868" alt="햇살 아래 놓인 달걀과 노른자" fetchpriority="high"></div>
+    <picture class="hero-media">
+      <source media="(max-width: 600px)" srcset="/assets/farm-friends/eggs-portrait.webp" width="1060" height="1484">
+      <img src="/assets/farm-friends/eggs-wide.webp" width="1813" height="868" alt="돋보기로 노른자를 들여다보는 닭과 달걀 뒤에서 고개를 내민 병아리" fetchpriority="high">
+    </picture>
     <div class="hero-copy">
-      <p class="hero-brand">난각번호 1번</p>
-      <h1 id="hero-title">자연방사<br>유정란</h1>
-      <p class="hero-description">닭들이 지내는 곳을<br>영상으로 담았어요.</p>
+      <p class="hero-brand"><svg class="icon" aria-hidden="true"><use href="#i-egg"/></svg>난각번호 1번</p>
+      <h1 id="hero-title">자연방사 유정란</h1>
+      <p class="hero-description">이 달걀을 낳은 닭들은 어떻게 지낼까요?</p>
       <a class="button button-dark" href="#farm">농장 둘러보기 <svg class="icon"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
@@ -57,7 +59,7 @@
       <div class="farm-intro">
         <span class="eyebrow">키우는 과정</span>
         <h2 class="page-title" id="farm-title">클로렐라 배양액으로 키운<br>자연방사 1번 유정란</h2>
-        <p class="page-description">자연방사로 키운 닭에게 클로렐라 배양액을 먹여요. 농장에서 지내는 모습도 영상으로 볼 수 있어요.</p>
+        <p class="page-description">사진 속 초록빛이 보이나요? 여기서 기른 클로렐라를 배양액과 함께 닭들에게 먹여요.</p>
         <dl class="nutrition-facts farm-nutrition" aria-label="영양 특징">
           <div><dt>칼슘 함량</dt><dd>8% <span>증가</span> <small>(일반 계란 대비)</small></dd></div>
           <div><dt>콜레스테롤</dt><dd>23% <span>감소</span> <small>(일반 계란 대비)</small></dd></div>
@@ -113,7 +115,10 @@
     <div class="video-analysis" $video_analysis_hidden aria-label="영상 속 움직임">
       <div class="analysis-panel" id="video-panel" role="tabpanel" aria-labelledby="video-tab-farm" aria-describedby="analysis-detail">
         <div class="analysis-header">
-          <h3 id="analysis-title">언제 가장 분주했을까요?</h3>
+          <div class="chart-guide">
+            <h3 id="analysis-title">언제 가장 분주했을까요?</h3>
+            <img src="/assets/farm-friends/guide.webp" alt="" width="320" height="320" loading="lazy">
+          </div>
           <p class="clip-comparison" id="clip-comparison" $video_comparison_hidden>$video_comparison</p>
           <p class="analysis-detail" id="analysis-detail">선이 높을수록 닭들이 더 많이 움직인 때예요.</p>
         </div>
@@ -131,30 +136,31 @@
     <section class="video-archive" id="past-videos" tabindex="-1" aria-labelledby="archive-title" $archive_hidden>
       <div class="archive-heading">
         <h3 id="archive-title">지난 농장 영상</h3>
-        <label class="archive-picker" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
-          <span id="archive-date-label">구매일로 찾기</span>
-          <input type="date" id="archive-date" aria-label="구매일로 농장 영상 찾기" max="$archive_today">
-        </label>
+        <div class="archive-controls" hidden>
+          <button type="button" id="archive-prev" aria-label="이전 영상으로 넘기기" aria-controls="archive-list" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <button type="button" id="archive-next" aria-label="다음 영상으로 넘기기" aria-controls="archive-list"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
       </div>
-      <div class="archive-summary">
-        <p id="archive-message" role="status">영상을 올린 날짜순으로 모아뒀어요.</p>
-        <button type="button" id="archive-reset" hidden>전체 보기</button>
-      </div>
-      <ul class="archive-list" id="archive-list">$archive_items</ul>
-      <button type="button" class="archive-more" id="archive-more" aria-controls="archive-list" hidden>이전 영상 더 보기</button>
+      <ul class="archive-list" id="archive-list" aria-labelledby="archive-title">$archive_items</ul>
     </section>
   </section>
 
   <section class="content-section page-shell" data-section="certifications" id="certifications" aria-labelledby="cert-title">
-    <div class="cert-layout"><div><h2 class="page-title" id="cert-title" tabindex="-1">인증 정보</h2><p class="page-description">마크를 누르면 어떤 인증인지 알 수 있어요.</p></div><div class="cert-grid"><button class="cert-card" type="button" data-cert="haccp" data-cert-image="/assets/haccp.png" data-cert-title="HACCP 안전관리 인증"><img src="/assets/haccp.png" width="90" height="90" loading="lazy" alt=""><strong>HACCP</strong><span>안전관리 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="antibiotic" data-cert-image="/assets/muhang.png" data-cert-title="무항생제 인증"><img src="/assets/muhang.png" width="90" height="90" loading="lazy" alt=""><strong>무항생제</strong><span>축산물 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="sixth" data-cert-image="/assets/6indus.png" data-cert-title="6차산업 인증"><img src="/assets/6indus.png" width="90" height="90" loading="lazy" alt=""><strong>6차산업</strong><span>농촌융복합산업 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="naepo" data-cert-image="/assets/naepo.png" data-cert-title="내포천애 인증"><img src="/assets/naepo.png" width="90" height="90" loading="lazy" alt=""><strong>내포천애</strong><span>홍성군 공동브랜드</span><span class="cert-expand" aria-hidden="true">+</span></button></div></div>
+    <div class="cert-layout">
+      <div class="cert-intro">
+        <div>
+          <h2 class="page-title" id="cert-title" tabindex="-1">인증 정보</h2>
+          <p class="page-description">궁금한 마크를 눌러 보세요.<br>어떤 뜻인지 알려 드릴게요.</p>
+        </div>
+        <img src="/assets/farm-friends/wave.webp" width="520" height="520" alt="" loading="lazy">
+      </div>
+      <div class="cert-grid"><button class="cert-card" type="button" data-cert="haccp" data-cert-image="/assets/haccp.png" data-cert-title="HACCP 안전관리 인증"><img src="/assets/haccp.png" width="90" height="90" loading="lazy" alt=""><strong>HACCP</strong><span>안전관리 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="antibiotic" data-cert-image="/assets/muhang.png" data-cert-title="무항생제 인증"><img src="/assets/muhang.png" width="90" height="90" loading="lazy" alt=""><strong>무항생제</strong><span>축산물 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="sixth" data-cert-image="/assets/6indus.png" data-cert-title="6차산업 인증"><img src="/assets/6indus.png" width="90" height="90" loading="lazy" alt=""><strong>6차산업</strong><span>농촌융복합산업 인증</span><span class="cert-expand" aria-hidden="true">+</span></button><button class="cert-card" type="button" data-cert="naepo" data-cert-image="/assets/naepo.png" data-cert-title="내포천애 인증"><img src="/assets/naepo.png" width="90" height="90" loading="lazy" alt=""><strong>내포천애</strong><span>홍성군 공동브랜드</span><span class="cert-expand" aria-hidden="true">+</span></button></div></div>
   </section>
 
   <section class="content-section page-shell shop-section" data-section="shop" id="shop" aria-labelledby="shop-title">
     <div class="shop-layout">
-      <div class="shop-image"><img src="/assets/i4ran-store-eggs-20261214.webp" width="640" height="640" alt="농장에서 갈색 달걀이 담긴 판을 들어 보이는 모습" loading="lazy"></div>
+      <div class="shop-image"><img src="/assets/farm-friends/egg-trays.webp" width="1254" height="1254" alt="농장 앞에서 갈색 달걀 두 판을 든 닭 캐릭터" loading="lazy"></div>
       <div class="shop-copy">
-        <p class="product-origin">충남 홍성산</p>
         <h2 class="page-title" id="shop-title">$shop_title</h2>
         <p class="page-description">클로렐라를 먹고 자란 닭이 낳은 당일 산란 유정란이에요. 받으신 달걀은 냉장 보관해 주세요.</p>
         $shop_options

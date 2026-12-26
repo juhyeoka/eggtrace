@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-12-21-fef482d9693a",
+  "week": "2026-12-21",
+  "createdAt": "2026-12-26T18:25:38+09:00",
+  "sourceSha256": "b56545feec98d9a93c5bcf8fad95bd3659b0452b0b725b4aff8c49c4700243ad",
+  "duration": 9.958,
+  "width": 960,
+  "height": 540,
+  "aspectRatio": "960 / 540",
+  "analysisUrl": "/weekly/2026-12-21-fef482d9693a/analysis.json",
+  "videos": {
+    "farm": "/weekly/2026-12-21-fef482d9693a/farm.mp4",
+    "activity": "/weekly/2026-12-21-fef482d9693a/activity.mp4",
+    "density": "/weekly/2026-12-21-fef482d9693a/density.mp4",
+    "pattern": "/weekly/2026-12-21-fef482d9693a/pattern.mp4"
+  },
+  "posters": {
+    "farm": "/weekly/2026-12-21-fef482d9693a/farm.webp",
+    "activity": "/weekly/2026-12-21-fef482d9693a/activity.webp",
+    "density": "/weekly/2026-12-21-fef482d9693a/density.webp",
+    "pattern": "/weekly/2026-12-21-fef482d9693a/pattern.webp"
+  },
+  "posterTime": 1.5,
+  "moments": [
+    {
+      "time": 1.0,
+      "url": "/weekly/2026-12-21-fef482d9693a/moment-1.webp"
+    },
+    {
+      "time": 4.958,
+      "url": "/weekly/2026-12-21-fef482d9693a/moment-2.webp"
+    },
+    {
+      "time": 8.417,
+      "url": "/weekly/2026-12-21-fef482d9693a/moment-3.webp"
+    }
+  ],
+  "observation": "처음엔 왼쪽 아래에서 세 마리가 발을 분주하게 옮겨요. 두 마리가 카메라에서 멀어질수록 화면에 잡히는 움직임도 줄었어요.",
+  "detection": {
+    "enabled": true,
+    "model": "yolo11m-seg",
+    "modelSha256": "eb9a06f63e2206c35d68d839b08c362429ebecf933ad54c1ad68b2fd001c17cf",
+    "className": "bird",
+    "classId": 14,
+    "maskMethod": "instance-segmentation",
+    "confidence": 0.4,
+    "imageSize": 960,
+    "missedDetectionsExcluded": true,
+    "normalization": "valid-current-detected-mask-pixels"
+  },
+  "editing": {
+    "sourceDuration": 533.143,
+    "start": 21.0,
+    "end": 30.958,
+    "strategy": "reviewed-window",
+    "framing": "source",
+    "cropY": 0.68,
+    "crop": {
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080,
+      "sourceWidth": 1920,
+      "sourceHeight": 1080
+    },
+    "outputAspectRatio": "16:9",
+    "parentSha256": "b9f6ccf5b0994549ea1ab894694de1cfbaed1533aa39a96e110f17c197cc448a"
+  }
+}
