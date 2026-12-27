@@ -8,11 +8,13 @@
   <title>I4COMPANY | 농장 이야기</title>
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
-  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=27-friends">
+  <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=28-mascots">
+  <link rel="stylesheet" href="/assets/mascots.css?v=1">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
   <script src="/assets/jcr-app-v2-20261105.js?v=25-friends" defer></script>
+  <script src="/assets/mascots.js?v=1" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -26,7 +28,6 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4 20 12 8 20Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
-  <symbol id="i-egg" viewBox="0 0 24 24"><path d="M4 14C4 9 8 2 12 2s8 7 8 12a8 8 0 0 1-16 0Z"/><path d="M10.5 10.5 12 9v7"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6m7 6V8m7 12V3"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m8 11 3 3 5-5"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -47,10 +48,19 @@
       <img src="/assets/farm-friends/eggs-wide.webp" width="1813" height="868" alt="돋보기로 노른자를 들여다보는 닭과 달걀 뒤에서 고개를 내민 병아리" fetchpriority="high">
     </picture>
     <div class="hero-copy">
-      <p class="hero-brand"><svg class="icon" aria-hidden="true"><use href="#i-egg"/></svg>난각번호 1번</p>
+      <p class="hero-brand">난각번호 1번</p>
       <h1 id="hero-title">자연방사 유정란</h1>
       <p class="hero-description">우리 닭들은 하루를 어떻게 보낼까요?</p>
       <a class="button button-dark" href="#farm">농장 둘러보기 <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="mascots" hidden>
+      <button type="button" class="mascot-hen" aria-label="돋보기 든 닭에게 인사하기">
+        <span class="mascot-mask" aria-hidden="true"><span class="mascot-head"><i></i><i></i></span></span>
+        <span class="mascot-lens" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="mascot-chick" aria-label="병아리에게 인사하기">
+        <span class="mascot-mask" aria-hidden="true"><span class="mascot-head"><i></i><i></i></span></span>
+      </button>
     </div>
   </section>
 
