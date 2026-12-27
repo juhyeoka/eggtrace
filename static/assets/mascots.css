@@ -48,7 +48,7 @@
 }
 .mascot-chick .mascot-mask {
   clip-path:polygon(0 0,100% 0,100% 100%,55% 100%,50% 91%,44% 85%,37% 80%,29% 76%,20% 73%,12% 72%,0 72%);
-  background:radial-gradient(ellipse 24% 23% at 35% 70%,#ffcf65 56%,transparent);
+  background:radial-gradient(ellipse 19% 23% at 32% 68%,#ffcf65 54%,#f4ae3b 77%,transparent);
 }
 .mascot-head {
   inset:0;
@@ -56,6 +56,7 @@
   background:var(--photo) calc(-1 * var(--x) * var(--unit)) calc(-1 * var(--y) * var(--unit)) / 100cqw auto no-repeat;
   transform-origin:54% 94%;
 }
+.mascot-hen .mascot-head { clip-path:polygon(0 0,100% 0,100% 85%,82% 85%,75% 86%,67% 89%,60% 93%,52% 100%,0 100%); }
 .mascot-chick .mascot-head { transform-origin:26% 71%; }
 @supports (mask-composite:intersect) {
   .mascot-mask {
@@ -135,7 +136,7 @@
   .mascot-hen i:last-child { --left:73.8%; --top:77.2%; }
   .mascot-chick i:first-child { --left:22.5%; --top:64%; }
   .mascot-chick i:last-child { --left:54.5%; --top:58.4%; }
-  .mascot-chick .mascot-mask { clip-path:polygon(0 0,100% 0,100% 100%,57% 100%,51% 91%,45% 85%,38% 79%,29% 75%,20% 72%,13% 71%,0 70%); }
+  .mascot-chick .mascot-mask { clip-path:polygon(0 0,100% 0,100% 100%,57% 100%,51% 91%,45% 84%,38% 78%,29% 74%,20% 71%,13% 70%,0 70%); }
 }
 @media (prefers-reduced-motion:no-preference) {
   .friend summary img { transition:rotate .28s ease,translate .28s ease; }

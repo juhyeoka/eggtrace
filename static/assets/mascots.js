@@ -10,9 +10,10 @@
   if (photo.complete) reveal();
 
   if ('IntersectionObserver' in window) {
+    // Ignore the strip behind the sticky navigation when leaving the photo.
     new IntersectionObserver(([entry]) => {
-      scene.classList.toggle('resting', !entry.isIntersecting);
-    }).observe(scene);
+      scene.classList.toggle('resting', entry.intersectionRatio < .1);
+    }, {rootMargin:'-112px 0px 0px', threshold:.1}).observe(scene);
   }
 
   // Keep the idle posture under the greeting so it resumes without a jump.
