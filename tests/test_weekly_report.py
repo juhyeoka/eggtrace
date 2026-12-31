@@ -1,6 +1,7 @@
 """A weekly release must switch all report media together and fail closed."""
 from copy import deepcopy
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -249,15 +250,28 @@ class WeeklyReportTests(unittest.TestCase):
         self.assertNotIn('i4ran-store-eggs-', page)
         self.assertNotIn('온라인 판매 준비 중', page)
 
-    def test_mascots_offer_context_without_order_or_attribution_notes(self):
+    def test_mascots_stay_visible_without_question_bubbles(self):
         page = report_page.render_report('EGG-0001', {})
         for name in ('farm-friend', 'chart-friend', 'cert-friend', 'shop-image'):
-            self.assertIn(f'<details class="friend {name}">', page)
+            self.assertIn(f'<img class="friend {name}"', page)
+        self.assertNotIn('<details class="friend', page)
+        self.assertNotIn('하루에 두 알씩', page)
+        self.assertNotIn('chart-question', page)
+        self.assertIn('id="analysis-detail"', page)
+        self.assertEqual(page.count('class="cert-card"'), 4)
         for note in ('무료배송', '배송일', '수원여자대학교', '식품 분석 기준', '(일반 계란 대비)'):
             self.assertNotIn(note, page)
         self.assertIn('일반 계란보다', page)
         self.assertIn('칼슘은 <strong>8%</strong> 많고', page)
         self.assertIn('콜레스테롤은 <strong>23%</strong> 적어요', page)
+
+    def test_hero_effects_do_not_override_other_animations(self):
+        assets = Path(__file__).resolve().parents[1] / "static" / "assets"
+        def keyframes(file):
+            return set(re.findall(r"@keyframes\s+([\w-]+)", (assets / file).read_text()))
+        hero = keyframes("mascots.css")
+        self.assertIn("mascot-spark", hero)
+        self.assertFalse(hero & keyframes("jcr-app-v2-20261105.css"))
 
     def test_complete_portrait_release_replaces_all_initial_urls_and_moments(self):
         data = report_page.build_report_data('EGG-0001')

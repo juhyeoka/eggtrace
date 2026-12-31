@@ -492,16 +492,16 @@ def _video_guidance(context: dict) -> str:
     explanations = [
         indoor,
         {
-            "heading": "왜 한쪽에 옹기종기 모여 있나요?",
-            "body": "닭들은 여럿이 모여 모이를 먹곤 해요. 한 마리가 바닥을 쪼면 옆에 있던 닭도 슬그머니 다가오죠.",
+            "heading": "한곳에 모여 먹을 때",
+            "body": "한 마리가 바닥을 쪼기 시작하면 주변에 있던 닭들도 다가와 함께 모이를 먹곤 해요.",
         },
         {
-            "heading": "부리로 깃털을 자꾸 만져요.",
-            "body": "몸단장하는 중이에요. 빗으로 머리를 빗듯이 부리로 깃털을 하나씩 고르고 있어요.",
+            "heading": "부리로 깃털을 고를 때",
+            "body": "닭은 부리로 흐트러진 깃털을 한 가닥씩 정돈해요.",
         },
         {
-            "heading": "가만히 서 있는 닭은 쉬는 건가요?",
-            "body": "그럴 때도 있어요. 발은 가만히 둔 채 고개만 돌려 주변을 살피기도 해요.",
+            "heading": "한자리에 서 있을 때",
+            "body": "발을 떼지 않고 고개만 돌려 주위를 살피기도 해요.",
         },
     ]
     return "".join(
@@ -585,7 +585,7 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         share_url=html.escape(share_url, quote=True),
         share_image=html.escape(f"{origin}/assets/farm-friends/farm-preview-v1.jpg", quote=True),
         share_title="아이뽀컴퍼니 | 자연방사 유정란",
-        share_description="달걀을 낳아 준 닭들은 어떻게 지낼까요? 농장에서 찍은 짧은 영상으로 만나 보세요.",
+        share_description="아이뽀컴퍼니 농장에서 촬영한 닭들의 일상과 자연방사 유정란을 소개합니다.",
         product_code=html.escape(code, quote=True),
         report_json=safe_json,
         shop_title=html.escape(payload["productName"]),

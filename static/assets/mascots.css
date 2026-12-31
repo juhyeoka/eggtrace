@@ -124,19 +124,11 @@
   .mascot-chick i:last-of-type { --eye-x:866; --eye-y:863; --eye-w:48; --eye-h:49; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .friend summary img { transition:rotate .28s ease,translate .28s ease; }
-  .friend:not([open]) summary:focus-visible img { translate:0 -3px; rotate:-4deg; }
-  @media (hover:hover) {
-    .friend:not([open]) summary:hover img { translate:0 -3px; rotate:-4deg; }
-    .farm-friend:not([open]) summary:hover img { translate:-3px 1px; rotate:-6deg; }
-    .shop-image:not([open]) summary:hover img { translate:0 -5px; rotate:1deg; }
-  }
-  .friend summary:active img { translate:0 2px; }
   .mascot-hen i { animation:mascot-blink 5.8s 1.5s infinite; }
   .mascot-chick i { animation:mascot-blink 4.4s .2s infinite; }
   .mascot-lens::after { animation:lens-catch 6.6s ease-in-out infinite; }
-  .mascots .greeting i { animation:hello-blink .7s ease-out; }
-  .greeting .mascot-reaction { animation:hello .75s ease-out; }
+  .mascots .greeting i { animation:mascot-wink .7s ease-out; }
+  .mascots .greeting .mascot-reaction { animation:mascot-spark .75s ease-out; }
   .mascots.resting *, .mascots.resting ::after,html.modal-open .mascots *,html.modal-open .mascots ::after {
     animation-play-state:paused;
   }
@@ -145,12 +137,12 @@
     37.2%,41.8% { opacity:1; }
     39%,40% { clip-path:inset(0); opacity:1; }
   }
-  @keyframes hello-blink {
+  @keyframes mascot-wink {
     0%,60%,100% { clip-path:inset(0 0 100%); opacity:0; }
     3%,57% { opacity:1; }
     14%,43% { clip-path:inset(0); opacity:1; }
   }
-  @keyframes hello {
+  @keyframes mascot-spark {
     0% { transform:scale(.35); opacity:0; }
     24% { transform:scale(1.15); opacity:1; }
     45% { transform:scale(1); opacity:1; }

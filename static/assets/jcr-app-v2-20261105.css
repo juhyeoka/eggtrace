@@ -426,106 +426,34 @@ body:has(#farm-video:target) .brand-intro,body:has(#past-videos:target) .brand-i
   .video-insight>p { font-size:14px; line-height:1.65; }
 }
 
-/* A question beside each guide opens in place, even without JavaScript. */
-.friend { --size:94px; --bubble:#fff1c7; position:relative; }
-.friend summary {
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  gap:12px;
-  list-style:none;
-  cursor:pointer;
-  touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-}
-.friend summary::-webkit-details-marker { display:none; }
-.friend summary:focus-visible { outline:3px solid #9c792f; outline-offset:2px; border-radius:6px; }
-.friend summary img { display:block; flex:none; width:var(--size); height:auto; mix-blend-mode:multiply; transform-origin:50% 90%; }
-.friend summary span {
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  background:var(--bubble);
-  color:#523815;
-  padding:10px 14px;
-  min-height:44px;
-  border-radius:18px 18px 18px 4px;
-  font-size:14px;
-  font-weight:600;
-  word-break:keep-all;
-  line-height:1.5;
-}
-.friend summary span::after { content:""; flex:none; width:12px; height:12px; background:linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/2px 100% no-repeat; }
-.friend[open] summary span::after { transform:rotate(45deg); }
-.friend[open] summary span,.friend summary:hover span { background:#ffe293; }
-.friend p {
-  position:relative;
-  margin:6px 0 0;
-  max-width:37ch;
-  color:#46341e;
-  font-size:15px;
-  line-height:1.75;
-  text-wrap:pretty;
-}
+.friend { display:block; flex:none; height:auto; mix-blend-mode:multiply; }
+.farm-friend { width:72px; }
+.analysis-key { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.analysis-key p { font-size:14px; line-height:1.6; color:var(--muted); }
+.chart-friend { width:64px; }
+.cert-friend { width:clamp(114px,13vw,158px); margin-top:14px; }
+.shop-image { width:min(100%,378px); margin-inline:auto; }
 .farm-comparison { margin-top:20px; font-size:17px; line-height:1.8; }
 .farm-comparison strong { font-size:1.35em; }
-.farm-photo { border-radius:12px; }
-.farm-overview { overflow:visible; }
-.farm-friend { --size:84px; margin-top:8px; }
-.farm-friend summary { flex-direction:row-reverse; }
-.farm-friend summary span { border-radius:18px 18px 4px; }
-.farm-friend p { margin-left:auto; }
-.cert-friend { --size:clamp(96px,13vw,158px); margin-top:14px; }
-.chart-friend { --size:68px; }
-.chart-friend summary { gap:8px; }
-.chart-friend summary span { font-size:13px; }
-.chart-friend p { margin-top:4px; font-size:14px; }
-.shop-image { --size:min(100%,378px); }
-.shop-image summary { flex-direction:column; gap:0; }
-.shop-image summary span { border-radius:4px 18px 18px; }
-.shop-image p { margin:12px auto 0; text-align:center; }
 .shop-comparison { margin-top:16px; font-size:15px; line-height:1.7; }
 .shop-comparison strong { white-space:nowrap; }
-@media(max-width:1000px) {
-  .cert-friend { --size:96px; }
-  .friend summary { gap:8px; }
-  .friend summary span { padding:8px 12px; font-size:13px; gap:8px; }
-  .chart-friend { --size:56px; }
-}
 @media(max-width:700px) {
-  .friend p,.farm-comparison,.shop-comparison { font-size:14px; }
-  .farm-friend { --size:72px; }
-  .shop-image { --size:clamp(116px,36vw,168px); }
-  .shop-image summary { flex-direction:row; justify-content:center; }
-  .shop-image summary span { border-radius:18px 18px 18px 4px; }
-  .shop-image p { text-align:left; margin:4px auto 0; }
+  .cert-intro { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .cert-friend { width:74px; margin-top:0; }
+  .farm-friend { width:60px; }
+  .shop-image { width:clamp(136px,42vw,196px); }
   .shop-layout { gap:16px; }
-  .cert-friend { margin-top:4px; }
   .farm-comparison { margin-top:14px; }
   .farm-links { margin-top:12px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  @keyframes hello {
-    0%,100% { transform:none; }
-    32% { transform:translateY(-5px) rotate(-5deg); }
-    68% { transform:rotate(3deg); }
-  }
-  @keyframes nod {
-    0%,100% { transform:none; }
-    38% { transform:scale(.96) rotate(4deg); }
-    68% { transform:scale(1.03) rotate(-3deg); }
-  }
   @keyframes answer {
     from { opacity:0; transform:translateY(-6px); }
     to { opacity:1; transform:none; }
   }
-  .friend.greet summary img { animation:hello .62s ease-out; }
-  .friend[open] summary img { animation:nod .52s ease-in-out; }
-  .friend[open] p,.cert-dialog[open],.video-guide[open] .video-guide-list { animation:answer .28s ease-out; }
-  .friend summary span::after,.cert-card img,.cert-expand,.hero-copy .button .icon,.archive-still img { transition:transform .23s ease; }
-  .friend summary span,.shop-option { transition:background-color .25s ease,border-color .25s ease; }
+  .cert-dialog[open],.video-guide[open] .video-guide-list { animation:answer .28s ease-out; }
+  .cert-card img,.cert-expand,.hero-copy .button .icon,.archive-still img { transition:transform .23s ease; }
+  .shop-option { transition:background-color .25s ease,border-color .25s ease; }
   .cert-card:is(:hover,:focus-visible) img { transform:translateY(-3px); }
   .cert-card:is(:hover,:focus-visible) .cert-expand { transform:rotate(90deg); }
   .archive-clip:is(:hover,:focus-visible) .archive-still img { transform:scale(1.04); }
