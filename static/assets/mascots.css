@@ -1,5 +1,6 @@
-/* Match the <picture>'s cover sizing, including the 320px minimum height on tablets.
-   Coordinates below are in the source photograph's pixels. */
+/* The original picture stays intact. Only the eyelids, lens glint and tap
+   accents sit above it. Measure their positions in the picture's pixels. */
+.hero-media img { -webkit-user-drag:none; user-select:none; }
 .mascots {
   position:absolute;
   right:0;
@@ -11,95 +12,59 @@
   container-type:inline-size;
   pointer-events:none;
   --unit:calc(100cqw / 1813);
-  --photo:url("farm-friends/eggs-wide.webp");
 }
 .mascots button {
   pointer-events:auto;
   position:absolute;
   padding:0;
   top:calc(var(--y) * var(--unit));
-  left:calc((var(--x) - var(--arm)) * var(--unit));
-  width:calc((var(--w) + var(--arm)) * var(--unit));
-  height:calc((var(--h) + var(--body)) * var(--unit));
-  border-radius:40%;
-}
-.mascot-hen {
-  --x:1010; --y:12; --w:345; --h:398; --arm:113; --body:135;
-  --lens-x:361; --lens-y:421; --lens-size:149;
-}
-.mascot-chick {
-  --x:1465; --y:110; --w:302; --h:296; --arm:0; --body:91;
-}
-.mascots button > span,.mascot-head,.mascot-head i { position:absolute; pointer-events:none; }
-.mascot-mask {
-  top:0;
-  right:0;
+  left:calc(var(--x) * var(--unit));
   width:calc(var(--w) * var(--unit));
   height:calc(var(--h) * var(--unit));
-  overflow:hidden;
-  -webkit-mask-image:linear-gradient(black 88%,transparent);
-  mask-image:linear-gradient(black 88%,transparent);
+  border-radius:40%;
+  user-select:none;
+  -webkit-touch-callout:none;
 }
-/* The foreground rim of the magnifier and the eggshell stay absolutely still. */
-.mascot-hen .mascot-mask {
-  clip-path:polygon(0 0,100% 0,100% 88%,84% 88%,76% 89%,68% 92%,60% 96%,55% 100%,0 100%);
-  background:radial-gradient(ellipse 27% 21% at 82% 85%,#f9e8da 70%,transparent),
-             radial-gradient(ellipse 22% 23% at 94% 27%,#f9e8da 56%,transparent);
+.mascot-hen {
+  --x:897; --y:12; --w:458; --h:533;
+  --lens-x:361; --lens-y:421; --lens-size:149;
 }
-.mascot-chick .mascot-mask {
-  clip-path:polygon(0 0,100% 0,100% 100%,55% 100%,50% 91%,44% 85%,37% 80%,29% 76%,20% 73%,12% 72%,0 72%);
-  background:radial-gradient(ellipse 19% 23% at 32% 68%,#ffcf65 54%,#f4ae3b 77%,transparent);
-}
-.mascot-head {
-  inset:0;
-  clip-path:inherit;
-  background:var(--photo) calc(-1 * var(--x) * var(--unit)) calc(-1 * var(--y) * var(--unit)) / 100cqw auto no-repeat;
-  transform-origin:54% 94%;
-}
-.mascot-hen .mascot-head { clip-path:polygon(0 0,100% 0,100% 85%,82% 85%,75% 86%,67% 89%,60% 93%,52% 100%,0 100%); }
-.mascot-chick .mascot-head { transform-origin:26% 71%; }
-@supports (mask-composite:intersect) {
-  .mascot-mask {
-    mask-image:linear-gradient(black 88%,transparent),
-      radial-gradient(ellipse 21% 34% at 0 100%,transparent 60%,black),
-      radial-gradient(ellipse 21% 28% at 100% 100%,transparent 42%,black);
-    mask-composite:intersect;
-  }
-}
-/* Eyelids follow each head. The foreshortened eyes need narrower lids. */
-.mascot-head i {
-  top:var(--top);
-  left:var(--left);
-  width:var(--width);
-  height:var(--height);
+.mascot-chick { --x:1465; --y:110; --w:302; --h:387; }
+.mascots button > * { position:absolute; pointer-events:none; }
+.mascots i {
+  top:calc((var(--eye-y) - var(--y)) * var(--unit));
+  left:calc((var(--eye-x) - var(--x)) * var(--unit));
+  width:calc(1.45 * var(--eye-w) * var(--unit));
+  height:calc(1.45 * var(--eye-h) * var(--unit));
   transform:translate(-50%,-50%) rotate(var(--tilt));
   border-radius:50%;
   background:var(--lid);
-  box-shadow:0 0 calc(4 * var(--unit)) var(--shade);
+  -webkit-mask-image:radial-gradient(ellipse closest-side, black 66%, transparent);
+  mask-image:radial-gradient(ellipse closest-side, black 66%, transparent);
   opacity:0;
 }
-.mascot-head i::after {
+.mascots i::after {
   content:"";
   position:absolute;
-  inset:30% 11% 38%;
+  inset:32% 24% 43%;
   border-bottom:calc(5 * var(--unit)) solid #432913;
   border-radius:50%;
 }
 .mascot-hen i:first-child {
-  --left:43.7%; --top:73.9%; --width:14.5%; --height:12.2%; --tilt:7deg;
-  --lid:linear-gradient(#f2e4d9,#ecd7c8); --shade:#ead8ca;
+  --eye-x:1160; --eye-y:306; --eye-w:49; --eye-h:48; --tilt:7deg;
+  --lid:linear-gradient(#f2e4d9,#ecd7c8);
 }
-.mascot-hen i:last-child {
-  --left:73.9%; --top:77%; --width:9.6%; --height:11.9%; --tilt:30deg;
-  --lid:linear-gradient(#e3c5ae,#d8ae90); --shade:#dfc0a5;
+.mascot-hen i:last-of-type {
+  --eye-x:1265; --eye-y:318; --eye-w:33; --eye-h:46; --tilt:30deg;
+  --lid:linear-gradient(#e3c5ae,#d8ae90);
 }
 .mascot-chick i:first-child {
-  --left:24.5%; --top:65.5%; --width:10.8%; --height:14.5%; --tilt:-18deg;
-  --lid:linear-gradient(#ffe58f,#ffc962); --shade:#ffd779;
+  --eye-x:1538; --eye-y:304; --eye-w:32; --eye-h:42; --tilt:-18deg;
+  --lid:linear-gradient(#ffe58f,#ffc962);
 }
-.mascot-chick i:last-child {
-  --left:55.3%; --top:59.8%; --width:14.4%; --height:15.2%; --tilt:-10deg;
-  --lid:linear-gradient(#ffd361,#ffc359); --shade:#ffcd65;
+.mascot-chick i:last-of-type {
+  --eye-x:1633; --eye-y:286; --eye-w:44; --eye-h:46; --tilt:-10deg;
+  --lid:linear-gradient(#ffd361,#ffc359);
 }
 .mascot-lens {
   left:calc(var(--lens-x) * var(--unit));
@@ -117,10 +82,31 @@
   background:linear-gradient(148deg, transparent 28%, #fffff86b 40%, #fffdfbe0 47%, transparent 48%, transparent 51%, #fffefa9c 54%, transparent 62%);
   transform:translateX(-105%);
 }
+.mascot-reaction { opacity:0; }
+.mascot-hen .mascot-reaction {
+  left:calc((var(--lens-x) + var(--lens-size) * .42) * var(--unit));
+  top:calc((var(--lens-y) - var(--lens-size) * .31) * var(--unit));
+  width:calc(64 * var(--unit));
+  aspect-ratio:1;
+  background:#fff;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.mascot-chick .mascot-reaction { left:2%; top:12%; width:21%; height:15%; }
+.mascot-chick .mascot-reaction::before,.mascot-chick .mascot-reaction::after {
+  content:"";
+  position:absolute;
+  width:19%;
+  height:70%;
+  border-radius:30px;
+  background:#f39b20;
+  bottom:0;
+  left:14%;
+  transform:rotate(-56deg);
+}
+.mascot-chick .mascot-reaction::after { left:70%; bottom:24%; transform:rotate(-23deg); }
 @media (max-width:600px) {
   .mascots {
     --unit:calc(100cqw / 1060);
-    --photo:url("farm-friends/eggs-portrait.webp");
     min-width:0;
     aspect-ratio:5/7;
     top:auto;
@@ -128,15 +114,14 @@
     transform:none;
   }
   .mascot-hen {
-    --x:206; --y:563; --w:377; --h:438; --arm:114; --body:164;
+    --x:92; --y:563; --w:491; --h:602;
     --lens-x:382; --lens-y:461; --lens-size:159;
   }
-  .mascot-chick { --x:698; --y:674; --w:310; --h:326; --body:94; }
-  .mascot-hen i:first-child { --left:44%; --top:74%; }
-  .mascot-hen i:last-child { --left:73.8%; --top:77.2%; }
-  .mascot-chick i:first-child { --left:22.5%; --top:64%; }
-  .mascot-chick i:last-child { --left:54.5%; --top:58.4%; }
-  .mascot-chick .mascot-mask { clip-path:polygon(0 0,100% 0,100% 100%,57% 100%,51% 91%,45% 84%,38% 78%,29% 74%,20% 71%,13% 70%,0 70%); }
+  .mascot-chick { --x:698; --y:674; --w:310; --h:420; }
+  .mascot-hen i:first-child { --eye-x:372; --eye-y:884; --eye-w:53; --eye-h:52; }
+  .mascot-hen i:last-of-type { --eye-x:484; --eye-y:898; --eye-w:36; --eye-h:51; }
+  .mascot-chick i:first-child { --eye-x:767; --eye-y:881; --eye-w:35; --eye-h:44; }
+  .mascot-chick i:last-of-type { --eye-x:866; --eye-y:863; --eye-w:48; --eye-h:49; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .friend summary img { transition:rotate .28s ease,translate .28s ease; }
@@ -147,31 +132,29 @@
     .shop-image:not([open]) summary:hover img { translate:0 -5px; rotate:1deg; }
   }
   .friend summary:active img { translate:0 2px; }
-  .mascot-hen .mascot-head { animation:hen-inspect 6.6s ease-in-out infinite; }
-  .mascot-chick .mascot-head { animation:chick-peek 5.3s ease-in-out infinite; }
   .mascot-hen i { animation:mascot-blink 5.8s 1.5s infinite; }
   .mascot-chick i { animation:mascot-blink 4.4s .2s infinite; }
   .mascot-lens::after { animation:lens-catch 6.6s ease-in-out infinite; }
+  .mascots .greeting i { animation:hello-blink .7s ease-out; }
+  .greeting .mascot-reaction { animation:hello .75s ease-out; }
   .mascots.resting *, .mascots.resting ::after,html.modal-open .mascots *,html.modal-open .mascots ::after {
     animation-play-state:paused;
-  }
-  @keyframes hen-inspect {
-    0%,12%,63%,100% { rotate:0deg; translate:0; }
-    25%,32% { rotate:2.4deg; translate:0 1.2%; }
-    44% { rotate:1.7deg; translate:0 .3%; }
-    75%,82% { rotate:-2.2deg; translate:0 -.45%; }
-  }
-  @keyframes chick-peek {
-    0%,19%,72%,100% { rotate:0deg; translate:0; }
-    28%,43% { rotate:-4deg; translate:0 -.6%; }
-    49% { rotate:-2deg; translate:0 0; }
-    54% { rotate:-3deg; translate:0 -.4%; }
-    87% { rotate:1deg; translate:0 1%; }
   }
   @keyframes mascot-blink {
     0%,37%,42%,100% { clip-path:inset(0 0 100%); opacity:0; }
     37.2%,41.8% { opacity:1; }
     39%,40% { clip-path:inset(0); opacity:1; }
+  }
+  @keyframes hello-blink {
+    0%,60%,100% { clip-path:inset(0 0 100%); opacity:0; }
+    3%,57% { opacity:1; }
+    14%,43% { clip-path:inset(0); opacity:1; }
+  }
+  @keyframes hello {
+    0% { transform:scale(.35); opacity:0; }
+    24% { transform:scale(1.15); opacity:1; }
+    45% { transform:scale(1); opacity:1; }
+    100% { transform:translateY(-45%) scale(.8); opacity:0; }
   }
   @keyframes lens-catch {
     0%,24% { transform:translateX(-105%); }

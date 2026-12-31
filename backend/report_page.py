@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from statistics import fmean
 from string import Template
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
 from tools.weekly_archive import LEGACY_VERSION, VERSION as WEEKLY_VERSION
@@ -576,7 +576,16 @@ def render_report(code: str, analytics: dict, *, video: str = "") -> str:
         comparison = _story_text(weekly.get("movementNote"), 180)
         if comparison and story["body"].endswith(comparison):
             story["body"] = story["body"].removesuffix(comparison).rstrip() or comparison
+    # Chat crawlers read only the HTML, sometimes without a usable public Host header.
+    origin = (os.getenv("RENDER_EXTERNAL_URL") or "https://eggtrace-82hy.onrender.com").rstrip("/")
+    share_url = f"{origin}/p/{quote(code, safe='')}"
+    if archived:
+        share_url += f"?video={weekly['version']}"
     return template.substitute(
+        share_url=html.escape(share_url, quote=True),
+        share_image=html.escape(f"{origin}/assets/farm-friends/farm-preview-v1.jpg", quote=True),
+        share_title="아이뽀컴퍼니 | 자연방사 유정란",
+        share_description="달걀을 낳아 준 닭들은 어떻게 지낼까요? 농장에서 찍은 짧은 영상으로 만나 보세요.",
         product_code=html.escape(code, quote=True),
         report_json=safe_json,
         shop_title=html.escape(payload["productName"]),

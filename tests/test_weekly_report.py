@@ -68,6 +68,24 @@ class WeeklyReportTests(unittest.TestCase):
         (directory / "manifest.json").write_text(json.dumps(manifest))
         return directory
 
+    @patch.dict("os.environ", {"RENDER_EXTERNAL_URL": "https://farm.example/"})
+    def test_share_card_precedes_page_scripts_and_links_to_public_clips(self):
+        version = "2026-11-09-aaaaaaaaaaaa"
+        self.archived(version, "a", "2026-11-09T01:00:00Z")
+        self.manifest["archive"] = [version]
+        self.write_manifest()
+        image = "/assets/farm-friends/farm-preview-v1.jpg"
+        self.assertTrue((report_page.BASE_DIR / "static" / image.lstrip("/")).is_file())
+        for video, suffix in (("", ""), (version, "?video=" + version), ("unpublished", "")):
+            with self.subTest(video=video):
+                head = report_page.render_report("EGG-0001", {}, video=video).split("<script", 1)[0]
+                self.assertIn(f'property="og:url" content="https://farm.example/p/EGG-0001{suffix}"', head)
+                self.assertEqual(head.count('property="og:image"'), 1)
+                self.assertIn(f'property="og:image" content="https://farm.example{image}"', head)
+                self.assertIn(f'name="twitter:image" content="https://farm.example{image}"', head)
+                self.assertIn('property="og:description"', head)
+                self.assertNotIn("farm-notice", head)
+
     def test_archive_is_opt_in_sorted_by_korean_date_and_keeps_same_day_clips(self):
         one = "2026-11-09-aaaaaaaaaaaa"
         two = "2026-11-09-bbbbbbbbbbbb"

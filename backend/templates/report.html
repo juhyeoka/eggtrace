@@ -4,17 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="아이뽀컴퍼니 자연방사 유정란. 마당을 오가고 횃대에서 쉬는 우리 농장 닭들의 일상을 담았어요.">
-  <title>I4COMPANY | 농장 이야기</title>
+  <title>$share_title</title>
+  <meta name="description" content="$share_description">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="아이뽀컴퍼니">
+  <meta property="og:url" content="$share_url">
+  <meta property="og:title" content="$share_title">
+  <meta property="og:description" content="$share_description">
+  <meta property="og:image" content="$share_image">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="달걀을 돋보기로 살펴보는 닭과 병아리, 아이뽀컴퍼니 자연방사 유정란">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="$share_title">
+  <meta name="twitter:description" content="$share_description">
+  <meta name="twitter:image" content="$share_image">
   <link rel="icon" href="/assets/i4-company-logo-20261105.jpeg">
   <link rel="preload" as="image" href="/assets/i4-wordmark-20261111.webp">
   <link rel="stylesheet" href="/assets/jcr-app-v2-20261105.css?v=28-mascots">
-  <link rel="stylesheet" href="/assets/mascots.css?v=2">
+  <link rel="stylesheet" href="/assets/mascots.css?v=3">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XKZ6FWYZ9D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XKZ6FWYZ9D');</script>
   <script id="report-data" type="application/json">$report_json</script>
   <script src="/assets/jcr-app-v2-20261105.js?v=25-friends" defer></script>
-  <script src="/assets/mascots.js?v=2" defer></script>
+  <script src="/assets/mascots.js?v=3" defer></script>
 </head>
 <body>
 <div class="brand-intro" id="brand-intro" aria-hidden="true">
@@ -44,8 +59,8 @@
 <main id="app-main">
   <section class="content-section hero" data-section="home" id="home" aria-labelledby="hero-title">
     <picture class="hero-media">
-      <source media="(max-width: 600px)" srcset="/assets/farm-friends/eggs-portrait.webp" width="1060" height="1484">
-      <img src="/assets/farm-friends/eggs-wide.webp" width="1813" height="868" alt="돋보기로 노른자를 들여다보는 닭과 달걀 뒤에서 고개를 내민 병아리" fetchpriority="high">
+      <source media="(max-width: 600px)" srcset="/assets/farm-friends/eggs-portrait.webp?v=2" width="1060" height="1484">
+      <img src="/assets/farm-friends/eggs-wide.webp?v=2" width="1813" height="868" alt="돋보기로 노른자를 들여다보는 닭과 달걀 뒤에서 고개를 내민 병아리" fetchpriority="high">
     </picture>
     <div class="hero-copy">
       <p class="hero-brand">난각번호 1번</p>
@@ -55,11 +70,13 @@
     </div>
     <div class="mascots" hidden>
       <button type="button" class="mascot-hen" aria-label="돋보기 든 닭에게 인사하기">
-        <span class="mascot-mask" aria-hidden="true"><span class="mascot-head"><i></i><i></i></span></span>
+        <i aria-hidden="true"></i><i aria-hidden="true"></i>
+        <span class="mascot-reaction" aria-hidden="true"></span>
         <span class="mascot-lens" aria-hidden="true"></span>
       </button>
       <button type="button" class="mascot-chick" aria-label="병아리에게 인사하기">
-        <span class="mascot-mask" aria-hidden="true"><span class="mascot-head"><i></i><i></i></span></span>
+        <i aria-hidden="true"></i><i aria-hidden="true"></i>
+        <span class="mascot-reaction" aria-hidden="true"></span>
       </button>
     </div>
   </section>
@@ -78,7 +95,7 @@
         </div>
         <figcaption>
           <details class="friend farm-friend">
-            <summary><img src="/assets/farm-friends/inspect.webp" width="360" height="360" alt="" loading="lazy"><span>클로렐라가 뭐예요?</span></summary>
+            <summary><img src="/assets/farm-friends/inspect.webp?v=2" width="360" height="360" alt="" loading="lazy"><span>클로렐라가 뭐예요?</span></summary>
             <p>물에서 자라는 아주 작은 녹조류예요. 하나하나는 눈으로 보기 힘들지만, 이렇게 모이면 물이 초록빛을 띠어요.</p>
           </details>
         </figcaption>
@@ -128,7 +145,7 @@
           <h3 id="analysis-title">닭들이 가장 바빴던 순간</h3>
           <p class="clip-comparison" id="clip-comparison" $video_comparison_hidden>$video_comparison</p>
           <details class="friend chart-friend">
-            <summary><img src="/assets/farm-friends/guide.webp" alt="" width="320" height="320" loading="lazy"><span id="chart-question">이 선은 무슨 뜻이에요?</span></summary>
+            <summary><img src="/assets/farm-friends/guide.webp?v=2" alt="" width="320" height="320" loading="lazy"><span id="chart-question">이 선은 무슨 뜻이에요?</span></summary>
             <p id="analysis-detail">닭들이 많이 움직이면 선이 올라가요. 점선은 영상 전체의 평균이에요.</p>
           </details>
         </div>
@@ -160,7 +177,7 @@
       <div class="cert-intro">
         <h2 class="page-title" id="cert-title" tabindex="-1">포장에 찍힌 마크</h2>
         <details class="friend cert-friend">
-          <summary><img src="/assets/farm-friends/wave.webp" width="520" height="520" alt="" loading="lazy"><span>다 인증 마크예요?</span></summary>
+          <summary><img src="/assets/farm-friends/wave.webp?v=2" width="520" height="520" alt="" loading="lazy"><span>다 인증 마크예요?</span></summary>
           <p>세 개는 인증 마크예요. 알록달록한 내포천애는 홍성군 농특산물에 붙는 브랜드예요.</p>
         </details>
       </div>
@@ -170,7 +187,7 @@
   <section class="content-section page-shell shop-section" data-section="shop" id="shop" aria-labelledby="shop-title">
     <div class="shop-layout">
       <details class="friend shop-image">
-        <summary><img src="/assets/farm-friends/parcel.webp" width="1024" height="1024" alt="나란히 상자를 든 닭과 병아리" loading="lazy"><span>하루에 두 알씩 먹으면?</span></summary>
+        <summary><img src="/assets/farm-friends/parcel.webp?v=2" width="627" height="627" alt="나란히 상자를 든 닭과 병아리" loading="lazy"><span>하루에 두 알씩 먹으면?</span></summary>
         <p>20구는 열흘, 30구는 보름쯤 먹을 수 있어요.</p>
       </details>
       <div class="shop-copy">
